@@ -36,9 +36,10 @@ jobs:
           distribution: 'temurin'
           java-version: '17'
 
-      - name: 5. Install Capacitor & Native TTS Plugin
+      - name: 5. Install Capacitor v7 & Native TTS Plugin
         run: |
           set -e
+          rm -f package-lock.json
           npm install --no-audit --no-fund
           npx cap add android
           npx cap sync android
