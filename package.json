@@ -1,11 +1,12 @@
 {
   "name": "smart-gyan-organizer",
   "version": "1.0.0",
-  "description": "Smart Gyan Organizer by Rajesh Paliwal - Offline Subject, Topic, Subtopic, Auto-MCQ & TTS Vault",
+  "description": "Smart Gyan Organizer by Rajesh Paliwal - Offline Subject, Topic, Subtopic, Meaningful Auto-MCQ & Native Bilingual TTS Vault",
   "scripts": {
     "build": "echo 'Static offline web app ready'"
   },
   "dependencies": {
+    "@capacitor-community/text-to-speech": "^6.0.1",
     "@capacitor/android": "^6.1.2",
     "@capacitor/core": "^6.1.2"
   },
