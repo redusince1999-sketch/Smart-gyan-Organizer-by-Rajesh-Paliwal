@@ -36,14 +36,14 @@ jobs:
           distribution: 'temurin'
           java-version: '17'
 
-      - name: 5. Install Capacitor & Generate Android Project
+      - name: 5. Install Capacitor & Native TTS Plugin
         run: |
           set -e
           npm install --no-audit --no-fund
           npx cap add android
           npx cap sync android
 
-      - name: 6. Configure Android Permissions (Camera, Audio, Storage)
+      - name: 6. Configure Android Permissions & TTS Query Intent
         run: |
           set -e
           MANIFEST="android/app/src/main/AndroidManifest.xml"
@@ -60,9 +60,14 @@ jobs:
               '    <uses-permission android:name="android.permission.WRITE_EXTERNAL_STORAGE" />',
               '    <uses-permission android:name="android.permission.READ_MEDIA_IMAGES" />',
               '    <uses-permission android:name="android.permission.READ_MEDIA_AUDIO" />',
+              '    <queries>',
+              '        <intent>',
+              '            <action android:name="android.intent.action.TTS_SERVICE" />',
+              '        </intent>',
+              '    </queries>',
               '    <application'
           ])
-          if "<uses-permission android:name=\"android.permission.CAMERA\"" not in content:
+          if "android.intent.action.TTS_SERVICE" not in content:
               content = content.replace("    <application", perms, 1)
           p.write_text(content, encoding="utf-8")
           EOF
