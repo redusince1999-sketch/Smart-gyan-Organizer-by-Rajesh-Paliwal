@@ -1,0 +1,81 @@
+name: Build Smart Gyan Organizer APK
+
+on:
+  push:
+    branches:
+      - main
+  workflow_dispatch:
+
+permissions:
+  contents: write
+
+jobs:
+  build-android-apk:
+    runs-on: ubuntu-latest
+
+    steps:
+      - name: 1. Checkout Repository
+        uses: actions/checkout@v4
+
+      - name: 2. Verify Project Files
+        run: |
+          set -e
+          test -f package.json
+          test -f capacitor.config.json
+          test -f www/index.html
+          ls -la www
+
+      - name: 3. Setup Node.js 20
+        uses: actions/setup-node@v4
+        with:
+          node-version: '20'
+
+      - name: 4. Setup Java 17 (Required for Android Gradle)
+        uses: actions/setup-java@v4
+        with:
+          distribution: 'temurin'
+          java-version: '17'
+
+      - name: 5. Install Capacitor & Generate Android Project
+        run: |
+          set -e
+          npm install --no-audit --no-fund
+          npx cap add android
+          npx cap sync android
+
+      - name: 6. Configure Android Permissions (Camera, Audio, Storage)
+        run: |
+          set -e
+          MANIFEST="android/app/src/main/AndroidManifest.xml"
+          if [ -f "$MANIFEST" ]; then
+            sed -i 's/<application/<uses-permission android:name="android.permission.CAMERA" \/>
+    <uses-permission android:name="android.permission.RECORD_AUDIO" \/>
+    <uses-permission android:name="android.permission.MODIFY_AUDIO_SETTINGS" \/>
+    <uses-permission android:name="android.permission.READ_EXTERNAL_STORAGE" \/>
+    <uses-permission android:name="android.permission.WRITE_EXTERNAL_STORAGE" \/>
+    <uses-permission android:name="android.permission.READ_MEDIA_IMAGES" \/>
+    <uses-permission android:name="android.permission.READ_MEDIA_AUDIO" \/>
+    <application/' "$MANIFEST"
+          fi
+
+      - name: 7. Build Debug APK with Gradle
+        run: |
+          set -e
+          cd android
+          chmod +x gradlew
+          ./gradlew assembleDebug --stacktrace
+
+      - name: 8. Verify & Rename APK for Direct Download
+        run: |
+          set -e
+          APK_SRC="android/app/build/outputs/apk/debug/app-debug.apk"
+          test -f "$APK_SRC"
+          cp "$APK_SRC" SmartGyanOrganizer.apk
+          ls -lh SmartGyanOrganizer.apk
+
+      - name: 9. Publish Direct .apk File in GitHub Releases
+        uses: softprops/action-gh-release@v2
+        with:
+          tag_name: v1.0.${{ github.run_number }}
+          name: Smart Gyan Organizer v1.0.${{ github.run_number }}
+          files: SmartGyanOrganizer.apk
