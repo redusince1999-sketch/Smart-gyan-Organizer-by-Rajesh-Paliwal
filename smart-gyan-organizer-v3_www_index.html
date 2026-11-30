@@ -1,0 +1,2529 @@
+<!DOCTYPE html>
+<html lang="hi">
+<head>
+  <meta charset="UTF-8" />
+  <meta name="viewport" content="width=device-width, initial-scale=1.0, maximum-scale=1.0, user-scalable=no" />
+  <title>Smart gyan organizer by Rajesh paliwal</title>
+  <style>
+    :root {
+      --bg: #0f172a;
+      --surface: #1e293b;
+      --surface-2: #273549;
+      --border: #334155;
+      --text: #f8fafc;
+      --muted: #94a3b8;
+      --primary: #3b82f6;
+      --primary-dark: #2563eb;
+      --accent: #10b981;
+      --danger: #ef4444;
+      --warning: #f59e0b;
+      --purple: #8b5cf6;
+      --radius: 16px;
+      --shadow: 0 8px 24px rgba(0, 0, 0, 0.28);
+    }
+
+    body.light {
+      --bg: #f1f5f9;
+      --surface: #ffffff;
+      --surface-2: #e2e8f0;
+      --border: #cbd5e1;
+      --text: #0f172a;
+      --muted: #475569;
+      --shadow: 0 6px 20px rgba(15, 23, 42, 0.08);
+    }
+
+    * {
+      box-sizing: border-box;
+      -webkit-tap-highlight-color: transparent;
+    }
+
+    body {
+      margin: 0;
+      font-family: -apple-system, BlinkMacSystemFont, "Segoe UI", Roboto, "Noto Sans Devanagari", sans-serif;
+      background: var(--bg);
+      color: var(--text);
+      min-height: 100vh;
+      padding-bottom: 88px;
+      transition: background 0.2s, color 0.2s;
+    }
+
+    /* Mandatory Main Branding Header */
+    .brand-banner {
+      background: linear-gradient(135deg, #1d4ed8 0%, #0f172a 100%);
+      color: #ffffff;
+      padding: 14px 16px 12px;
+      position: sticky;
+      top: 0;
+      z-index: 40;
+      box-shadow: 0 4px 16px rgba(0,0,0,0.35);
+      border-bottom: 1px solid rgba(255,255,255,0.12);
+    }
+
+    .brand-top {
+      display: flex;
+      align-items: center;
+      justify-content: space-between;
+      gap: 8px;
+    }
+
+    .brand-title {
+      font-size: 1.05rem;
+      font-weight: 800;
+      letter-spacing: 0.2px;
+      margin: 0;
+      line-height: 1.25;
+      color: #fff;
+    }
+
+    .brand-subtitle {
+      font-size: 0.76rem;
+      color: #bfdbfe;
+      margin-top: 2px;
+      display: block;
+    }
+
+    .icon-btn {
+      background: rgba(255,255,255,0.12);
+      border: 1px solid rgba(255,255,255,0.18);
+      color: #fff;
+      border-radius: 10px;
+      padding: 7px 10px;
+      font-size: 0.85rem;
+      font-weight: 600;
+      cursor: pointer;
+      display: inline-flex;
+      align-items: center;
+      gap: 4px;
+    }
+
+    .icon-btn:active {
+      transform: scale(0.96);
+    }
+
+    .search-wrap {
+      margin-top: 10px;
+      position: relative;
+      display: flex;
+      gap: 8px;
+    }
+
+    .search-input {
+      width: 100%;
+      padding: 10px 38px 10px 14px;
+      border-radius: 12px;
+      border: 1px solid rgba(255,255,255,0.22);
+      background: rgba(15, 23, 42, 0.72);
+      color: #fff;
+      font-size: 0.92rem;
+      outline: none;
+    }
+
+    .search-input::placeholder {
+      color: #93c5fd;
+    }
+
+    .search-clear {
+      position: absolute;
+      right: 10px;
+      top: 50%;
+      transform: translateY(-50%);
+      background: none;
+      border: none;
+      color: #cbd5e1;
+      font-size: 1.1rem;
+      cursor: pointer;
+      display: none;
+    }
+
+    .container {
+      max-width: 740px;
+      margin: 0 auto;
+      padding: 14px 14px 24px;
+    }
+
+    .breadcrumb {
+      display: flex;
+      align-items: center;
+      flex-wrap: wrap;
+      gap: 6px;
+      margin-bottom: 12px;
+      font-size: 0.84rem;
+      color: var(--muted);
+      background: var(--surface);
+      padding: 9px 12px;
+      border-radius: 12px;
+      border: 1px solid var(--border);
+    }
+
+    .crumb-link {
+      color: #60a5fa;
+      font-weight: 700;
+      cursor: pointer;
+      text-decoration: none;
+    }
+
+    body.light .crumb-link {
+      color: #2563eb;
+    }
+
+    .daily-card {
+      background: linear-gradient(135deg, rgba(16, 185, 129, 0.16), rgba(59, 130, 246, 0.16));
+      border: 1px solid rgba(16, 185, 129, 0.45);
+      border-radius: var(--radius);
+      padding: 13px 14px;
+      margin-bottom: 16px;
+      box-shadow: var(--shadow);
+    }
+
+    .daily-badge {
+      display: inline-flex;
+      align-items: center;
+      gap: 5px;
+      font-size: 0.72rem;
+      font-weight: 800;
+      text-transform: uppercase;
+      letter-spacing: 0.5px;
+      color: #10b981;
+      background: rgba(16, 185, 129, 0.15);
+      padding: 3px 8px;
+      border-radius: 999px;
+      margin-bottom: 6px;
+    }
+
+    .daily-title {
+      font-size: 1rem;
+      font-weight: 700;
+      margin: 2px 0 4px;
+    }
+
+    .daily-meta {
+      font-size: 0.78rem;
+      color: var(--muted);
+      margin-bottom: 8px;
+    }
+
+    .section-head {
+      display: flex;
+      align-items: center;
+      justify-content: space-between;
+      margin: 10px 0 12px;
+      gap: 8px;
+      flex-wrap: wrap;
+    }
+
+    .section-head h2 {
+      margin: 0;
+      font-size: 1.05rem;
+      font-weight: 800;
+    }
+
+    .square-grid {
+      display: grid;
+      grid-template-columns: repeat(2, 1fr);
+      gap: 12px;
+    }
+
+    @media (min-width: 540px) {
+      .square-grid {
+        grid-template-columns: repeat(3, 1fr);
+      }
+    }
+
+    .square-card {
+      aspect-ratio: 1 / 1;
+      background: var(--surface);
+      border: 1px solid var(--border);
+      border-radius: 18px;
+      padding: 14px 12px;
+      display: flex;
+      flex-direction: column;
+      justify-content: space-between;
+      position: relative;
+      cursor: pointer;
+      box-shadow: var(--shadow);
+      transition: transform 0.15s ease, border-color 0.15s ease;
+      overflow: hidden;
+    }
+
+    .square-card:active {
+      transform: scale(0.97);
+    }
+
+    .square-card:hover {
+      border-color: var(--primary);
+    }
+
+    .sq-top {
+      display: flex;
+      align-items: flex-start;
+      justify-content: space-between;
+      gap: 6px;
+    }
+
+    .sq-icon {
+      width: 42px;
+      height: 42px;
+      border-radius: 12px;
+      display: flex;
+      align-items: center;
+      justify-content: center;
+      font-size: 1.35rem;
+      background: rgba(59, 130, 246, 0.16);
+      flex-shrink: 0;
+    }
+
+    .sq-actions {
+      display: flex;
+      gap: 4px;
+    }
+
+    .mini-btn {
+      background: var(--surface-2);
+      border: 1px solid var(--border);
+      color: var(--text);
+      border-radius: 8px;
+      padding: 4px 7px;
+      font-size: 0.72rem;
+      cursor: pointer;
+    }
+
+    .sq-title {
+      font-size: 0.96rem;
+      font-weight: 800;
+      line-height: 1.28;
+      display: -webkit-box;
+      -webkit-line-clamp: 3;
+      -webkit-box-orient: vertical;
+      overflow: hidden;
+      word-break: break-word;
+    }
+
+    .sq-footer {
+      font-size: 0.75rem;
+      color: var(--muted);
+      display: flex;
+      align-items: center;
+      justify-content: space-between;
+      gap: 4px;
+    }
+
+    .add-square {
+      border: 2px dashed var(--primary);
+      background: rgba(59, 130, 246, 0.08);
+      align-items: center;
+      justify-content: center;
+      text-align: center;
+      gap: 8px;
+    }
+
+    .add-plus {
+      width: 46px;
+      height: 46px;
+      border-radius: 50%;
+      background: var(--primary);
+      color: #fff;
+      font-size: 1.6rem;
+      display: flex;
+      align-items: center;
+      justify-content: center;
+      font-weight: 700;
+    }
+
+    .btn {
+      border: none;
+      border-radius: 11px;
+      padding: 10px 14px;
+      font-size: 0.88rem;
+      font-weight: 700;
+      cursor: pointer;
+      display: inline-flex;
+      align-items: center;
+      justify-content: center;
+      gap: 6px;
+      transition: transform 0.12s, opacity 0.15s;
+    }
+
+    .btn:active {
+      transform: scale(0.97);
+    }
+
+    .btn-primary { background: var(--primary); color: #fff; }
+    .btn-accent { background: var(--accent); color: #fff; }
+    .btn-warning { background: var(--warning); color: #0f172a; }
+    .btn-danger { background: var(--danger); color: #fff; }
+    .btn-purple { background: var(--purple); color: #fff; }
+    .btn-ghost { background: var(--surface-2); color: var(--text); border: 1px solid var(--border); }
+    .btn-sm { padding: 7px 11px; font-size: 0.8rem; border-radius: 9px; }
+
+    .panel {
+      background: var(--surface);
+      border: 1px solid var(--border);
+      border-radius: var(--radius);
+      padding: 14px;
+      margin-bottom: 14px;
+      box-shadow: var(--shadow);
+    }
+
+    .panel-title {
+      font-size: 0.95rem;
+      font-weight: 800;
+      margin: 0 0 10px;
+      display: flex;
+      align-items: center;
+      justify-content: space-between;
+      gap: 8px;
+      flex-wrap: wrap;
+    }
+
+    .input-field, .textarea-field, .select-field {
+      width: 100%;
+      background: var(--bg);
+      color: var(--text);
+      border: 1px solid var(--border);
+      border-radius: 12px;
+      padding: 11px 12px;
+      font-size: 0.94rem;
+      font-family: inherit;
+      outline: none;
+    }
+
+    .input-field:focus, .textarea-field:focus {
+      border-color: var(--primary);
+    }
+
+    .textarea-field {
+      min-height: 155px;
+      resize: vertical;
+      line-height: 1.55;
+    }
+
+    .toolbar-row {
+      display: flex;
+      flex-wrap: wrap;
+      gap: 8px;
+      margin-top: 10px;
+    }
+
+    .organized-note {
+      background: var(--bg);
+      border: 1px solid var(--border);
+      border-radius: 12px;
+      padding: 13px;
+      line-height: 1.65;
+      font-size: 0.94rem;
+      white-space: pre-wrap;
+      word-break: break-word;
+    }
+
+    .clickable-link {
+      color: #38bdf8;
+      text-decoration: underline;
+      font-weight: 700;
+      word-break: break-all;
+    }
+
+    body.light .clickable-link {
+      color: #0284c7;
+    }
+
+    .meta-pill-row {
+      display: flex;
+      flex-wrap: wrap;
+      gap: 6px;
+      margin-bottom: 10px;
+    }
+
+    .info-chip {
+      font-size: 0.74rem;
+      font-weight: 700;
+      padding: 4px 10px;
+      border-radius: 999px;
+      background: var(--surface-2);
+      color: var(--text);
+      border: 1px solid var(--border);
+    }
+
+    .tts-bar {
+      display: flex;
+      flex-wrap: wrap;
+      align-items: center;
+      gap: 8px;
+      background: rgba(59, 130, 246, 0.1);
+      border: 1px solid rgba(59, 130, 246, 0.35);
+      padding: 10px 12px;
+      border-radius: 12px;
+      margin-bottom: 12px;
+    }
+
+    .lang-pill {
+      font-size: 0.75rem;
+      font-weight: 800;
+      padding: 4px 9px;
+      border-radius: 999px;
+      background: var(--primary);
+      color: #fff;
+    }
+
+    .tts-helper-note {
+      font-size: 0.78rem;
+      color: var(--muted);
+      margin-bottom: 10px;
+      line-height: 1.45;
+    }
+
+    .media-grid {
+      display: grid;
+      grid-template-columns: repeat(2, 1fr);
+      gap: 10px;
+      margin-top: 10px;
+    }
+
+    .media-item {
+      position: relative;
+      border-radius: 12px;
+      overflow: hidden;
+      border: 1px solid var(--border);
+      background: var(--bg);
+    }
+
+    .media-item img {
+      width: 100%;
+      height: 140px;
+      object-fit: cover;
+      display: block;
+      cursor: zoom-in;
+    }
+
+    .media-del {
+      position: absolute;
+      top: 6px;
+      right: 6px;
+      background: rgba(239, 68, 68, 0.92);
+      color: #fff;
+      border: none;
+      border-radius: 8px;
+      padding: 4px 8px;
+      font-size: 0.75rem;
+      font-weight: 700;
+      cursor: pointer;
+    }
+
+    .audio-card {
+      display: flex;
+      flex-direction: column;
+      gap: 6px;
+      background: var(--bg);
+      border: 1px solid var(--border);
+      border-radius: 12px;
+      padding: 10px;
+      margin-top: 8px;
+    }
+
+    .audio-card audio {
+      width: 100%;
+      height: 36px;
+    }
+
+    .mcq-card {
+      background: var(--bg);
+      border: 1px solid var(--border);
+      border-radius: 14px;
+      padding: 14px;
+      margin-bottom: 12px;
+    }
+
+    .mcq-q {
+      font-weight: 700;
+      font-size: 0.95rem;
+      margin-bottom: 10px;
+      line-height: 1.55;
+    }
+
+    .mcq-opt {
+      display: block;
+      width: 100%;
+      text-align: left;
+      background: var(--surface);
+      color: var(--text);
+      border: 1px solid var(--border);
+      border-radius: 10px;
+      padding: 10px 12px;
+      margin-bottom: 7px;
+      font-size: 0.88rem;
+      line-height: 1.4;
+      cursor: pointer;
+    }
+
+    .mcq-opt.correct {
+      background: rgba(16, 185, 129, 0.2);
+      border-color: #10b981;
+      color: #10b981;
+      font-weight: 700;
+    }
+
+    .mcq-opt.wrong {
+      background: rgba(239, 68, 68, 0.2);
+      border-color: #ef4444;
+      color: #ef4444;
+    }
+
+    .mcq-exp {
+      font-size: 0.83rem;
+      color: var(--muted);
+      margin-top: 8px;
+      padding-top: 8px;
+      border-top: 1px dashed var(--border);
+      line-height: 1.5;
+      display: none;
+    }
+
+    .search-result-card {
+      background: var(--surface);
+      border: 1px solid var(--border);
+      border-radius: 14px;
+      padding: 12px;
+      margin-bottom: 10px;
+      cursor: pointer;
+    }
+
+    .search-result-path {
+      font-size: 0.74rem;
+      color: #60a5fa;
+      font-weight: 700;
+      margin-bottom: 4px;
+    }
+
+    .modal-backdrop {
+      position: fixed;
+      inset: 0;
+      background: rgba(2, 6, 23, 0.75);
+      display: none;
+      align-items: center;
+      justify-content: center;
+      padding: 16px;
+      z-index: 60;
+    }
+
+    .modal-backdrop.open {
+      display: flex;
+    }
+
+    .modal-box {
+      width: 100%;
+      max-width: 440px;
+      background: var(--surface);
+      border: 1px solid var(--border);
+      border-radius: 18px;
+      padding: 18px;
+      box-shadow: 0 20px 45px rgba(0,0,0,0.45);
+    }
+
+    .lightbox {
+      position: fixed;
+      inset: 0;
+      background: rgba(0,0,0,0.92);
+      display: none;
+      align-items: center;
+      justify-content: center;
+      z-index: 80;
+      padding: 16px;
+    }
+
+    .lightbox.open {
+      display: flex;
+    }
+
+    .lightbox img {
+      max-width: 100%;
+      max-height: 88vh;
+      border-radius: 12px;
+    }
+
+    .toast {
+      position: fixed;
+      bottom: 78px;
+      left: 50%;
+      transform: translateX(-50%);
+      background: #10b981;
+      color: #fff;
+      padding: 10px 16px;
+      border-radius: 999px;
+      font-size: 0.85rem;
+      font-weight: 700;
+      box-shadow: 0 8px 20px rgba(0,0,0,0.35);
+      z-index: 90;
+      display: none;
+      max-width: 92vw;
+      text-align: center;
+    }
+
+    .bottom-nav {
+      position: fixed;
+      bottom: 0;
+      left: 0;
+      right: 0;
+      background: var(--surface);
+      border-top: 1px solid var(--border);
+      display: flex;
+      justify-content: space-around;
+      padding: 8px 4px;
+      z-index: 45;
+    }
+
+    .nav-item {
+      background: none;
+      border: none;
+      color: var(--muted);
+      font-size: 0.7rem;
+      font-weight: 700;
+      display: flex;
+      flex-direction: column;
+      align-items: center;
+      gap: 3px;
+      cursor: pointer;
+    }
+
+    .nav-item.active {
+      color: var(--primary);
+    }
+
+    .nav-item span:first-child {
+      font-size: 1.12rem;
+    }
+
+    .hidden {
+      display: none !important;
+    }
+  </style>
+</head>
+<body>
+
+  <!-- Mandatory Main Branding Header -->
+  <header class="brand-banner">
+    <div class="brand-top">
+      <div>
+        <h1 class="brand-title">Smart gyan organizer by Rajesh paliwal</h1>
+        <span class="brand-subtitle">AI Notes Vault • Smart Links • Full-Line Meaningful MCQs • Native Hindi/English TTS</span>
+      </div>
+      <div style="display:flex; gap:6px;">
+        <button class="icon-btn" id="themeToggleBtn" title="Theme">🌓</button>
+        <button class="icon-btn" id="backupBtn" title="Backup & Restore">💾</button>
+      </div>
+    </div>
+
+    <div class="search-wrap">
+      <input
+        type="search"
+        id="globalSearchInput"
+        class="search-input"
+        placeholder="🔍 हर जगह खोजें (Subject, Topic, Subtopic, Notes, MCQ)..."
+        autocomplete="off"
+      />
+      <button id="clearSearchBtn" class="search-clear" title="Clear">✕</button>
+    </div>
+  </header>
+
+  <main class="container">
+    <nav id="breadcrumbBar" class="breadcrumb"></nav>
+
+    <!-- Global Search View -->
+    <section id="searchView" class="hidden">
+      <div class="section-head">
+        <h2 id="searchHeading">🔍 Search Results</h2>
+        <button class="btn btn-ghost btn-sm" id="closeSearchViewBtn">बंद करें</button>
+      </div>
+      <div id="searchResultsList"></div>
+    </section>
+
+    <!-- HOME VIEW -->
+    <section id="homeView">
+      <div id="dailyReminderCard" class="daily-card"></div>
+
+      <div class="section-head">
+        <h2>📚 Subjects (सब्जेक्ट चुनें या नया जोड़ें)</h2>
+        <div style="display:flex; gap:6px;">
+          <button class="btn btn-purple btn-sm" id="openRandomTestHomeBtn">🎲 Random Test</button>
+          <button class="btn btn-primary btn-sm" id="topAddSubjectBtn">+ Subject</button>
+        </div>
+      </div>
+      <div id="subjectsGrid" class="square-grid"></div>
+    </section>
+
+    <!-- TOPICS VIEW -->
+    <section id="topicsView" class="hidden">
+      <div class="section-head">
+        <h2 id="topicsHeading">📂 Topics</h2>
+        <button class="btn btn-primary btn-sm" id="topAddTopicBtn">+ Topic</button>
+      </div>
+      <div id="topicsGrid" class="square-grid"></div>
+    </section>
+
+    <!-- SUBTOPICS VIEW -->
+    <section id="subtopicsView" class="hidden">
+      <div class="section-head">
+        <h2 id="subtopicsHeading">🗂️ Subtopics</h2>
+        <button class="btn btn-primary btn-sm" id="topAddSubtopicBtn">+ Subtopic</button>
+      </div>
+      <div id="subtopicsGrid" class="square-grid"></div>
+    </section>
+
+    <!-- SUBTOPIC WORKSPACE VIEW -->
+    <section id="workspaceView" class="hidden">
+      <div class="panel">
+        <div class="panel-title">
+          <span>🏷️ Subtopic Name (Square Block पर दिखेगा)</span>
+          <button class="btn btn-ghost btn-sm" id="favSubtopicBtn">☆ Favorite</button>
+        </div>
+        <div style="display:flex; gap:8px;">
+          <input type="text" id="subtopicTitleInput" class="input-field" placeholder="Subtopic का नाम (Paste करते ही अपने आप बनेगा)..." />
+          <button class="btn btn-primary btn-sm" id="saveTitleBtn">Save</button>
+        </div>
+      </div>
+
+      <div class="panel">
+        <div class="panel-title">
+          <span>✍️ Content लिखें या किसी AI App से Paste करें</span>
+          <button class="btn btn-accent btn-sm" id="pasteClipboardBtn">📋 Paste</button>
+        </div>
+        <textarea
+          id="rawContentInput"
+          class="textarea-field"
+          placeholder="यहाँ किसी भी AI ऐप का कंटेंट Paste करें या खुद टाइप करें...&#10;&#10;• अनावश्यक/अविश्वसनीय पंक्तियाँ स्वतः हटेंगी&#10;• URL/Links अपने आप Clickable बनेंगे&#10;• केवल महत्वपूर्ण एवं अर्थपूर्ण (Meaningful) पूरी लाइनों से विस्तृत MCQ बनेंगे: ≤500 शब्द = 5 MCQ, 500–1000 = 10 MCQ, >1000 = 20 MCQ"
+        ></textarea>
+        <div class="toolbar-row">
+          <button class="btn btn-primary" id="organizeAndSaveBtn">✨ Auto-Organize, Clean & Generate MCQs</button>
+          <button class="btn btn-ghost" id="savePlainBtn">💾 केवल Save करें</button>
+        </div>
+      </div>
+
+      <!-- Organized Content + Hindi/English Auto-Detect TTS -->
+      <div class="panel">
+        <div class="panel-title">
+          <span>📖 Organized Study Material & Voice Reader</span>
+        </div>
+
+        <div id="contentStatsRow" class="meta-pill-row"></div>
+
+        <div class="tts-bar">
+          <span class="lang-pill" id="detectedLangBadge">Auto: Hindi / English</span>
+          <button class="btn btn-primary btn-sm" id="ttsPlayBtn">🔊 सुनें (Read Aloud)</button>
+          <button class="btn btn-warning btn-sm" id="ttsPauseBtn">⏸ Pause</button>
+          <button class="btn btn-danger btn-sm" id="ttsStopBtn">⏹ Stop</button>
+          <select id="ttsRateSelect" class="select-field" style="width:auto; padding:6px 8px; font-size:0.8rem;">
+            <option value="0.85">0.85x</option>
+            <option value="1" selected>1.0x Normal</option>
+            <option value="1.2">1.2x Fast</option>
+          </select>
+        </div>
+        <div id="ttsEngineStatus" class="tts-helper-note"></div>
+
+        <div id="organizedContentDisplay" class="organized-note">अभी कोई कंटेंट सेव नहीं है। ऊपर लिखें या Paste करें।</div>
+      </div>
+
+      <!-- Images (Camera & Gallery) -->
+      <div class="panel">
+        <div class="panel-title">
+          <span>🖼️ Images (Camera या Phone Gallery से जोड़ें)</span>
+        </div>
+        <div class="toolbar-row">
+          <label class="btn btn-primary btn-sm" style="cursor:pointer;">
+            📷 Camera से फोटो लें
+            <input type="file" id="cameraInput" accept="image/*" capture="environment" class="hidden" />
+          </label>
+          <label class="btn btn-ghost btn-sm" style="cursor:pointer;">
+            🖼️ Gallery से चुनें
+            <input type="file" id="galleryInput" accept="image/*" multiple class="hidden" />
+          </label>
+        </div>
+        <div id="subtopicImagesGrid" class="media-grid"></div>
+      </div>
+
+      <!-- Audio Voice Recording -->
+      <div class="panel">
+        <div class="panel-title">
+          <span>🎙️ Audio Recording (खुद की आवाज़ रिकॉर्ड करें)</span>
+        </div>
+        <div class="toolbar-row">
+          <button class="btn btn-danger btn-sm" id="startRecordBtn">🔴 Start Recording</button>
+          <button class="btn btn-accent btn-sm hidden" id="stopRecordBtn">⏹ Stop & Save Audio</button>
+          <span id="recordStatusText" style="font-size:0.82rem; color:var(--muted); align-self:center;"></span>
+        </div>
+        <div id="subtopicAudioList"></div>
+      </div>
+
+      <!-- Auto-Generated MCQs -->
+      <div class="panel">
+        <div class="panel-title">
+          <span>📝 Auto-Generated MCQs (अर्थपूर्ण एवं विस्तृत प्रश्न)</span>
+          <button class="btn btn-ghost btn-sm" id="regenMcqBtn">🔄 Regenerate MCQs</button>
+        </div>
+        <div id="mcqContainer"></div>
+      </div>
+    </section>
+
+    <!-- RANDOM TEST VIEW (Across Entire App MCQs) -->
+    <section id="randomTestView" class="hidden">
+      <div class="panel">
+        <div class="panel-title">
+          <span>🎲 Global Random MCQ Test (पूरी ऐप से रैंडम प्रश्न)</span>
+          <button class="btn btn-purple btn-sm" id="newRandomTestBtn">🔀 नया Random Test</button>
+        </div>
+        <div id="randomTestSummary" class="meta-pill-row"></div>
+        <div id="randomTestQuestions"></div>
+        <div class="toolbar-row" style="margin-top:12px;">
+          <button class="btn btn-accent" id="submitRandomTestBtn">✅ Test Submit & Score देखें</button>
+        </div>
+        <div id="randomTestResultBox" class="panel hidden" style="margin-top:12px;"></div>
+      </div>
+    </section>
+
+    <!-- FAVORITES VIEW -->
+    <section id="favoritesView" class="hidden">
+      <div class="section-head">
+        <h2>⭐ Bookmarked Subtopics</h2>
+      </div>
+      <div id="favoritesList"></div>
+    </section>
+  </main>
+
+  <!-- Add / Rename Modal -->
+  <div id="itemModal" class="modal-backdrop">
+    <div class="modal-box">
+      <h3 id="modalTitle" style="margin:0 0 12px;">नया जोड़ें</h3>
+      <input type="text" id="modalNameInput" class="input-field" placeholder="नाम लिखें..." style="margin-bottom:10px;" />
+      <input type="text" id="modalIconInput" class="input-field" placeholder="Emoji Icon (जैसे: 🏛️, 🌍, 🩺, 📰)" style="margin-bottom:14px;" />
+      <div style="display:flex; justify-content:flex-end; gap:8px;">
+        <button class="btn btn-ghost" id="modalCancelBtn">रद्द करें</button>
+        <button class="btn btn-primary" id="modalSaveBtn">Save करें</button>
+      </div>
+    </div>
+  </div>
+
+  <!-- Backup / Restore Modal -->
+  <div id="backupModal" class="modal-backdrop">
+    <div class="modal-box">
+      <h3 style="margin:0 0 8px;">💾 Local Backup & Restore</h3>
+      <p style="font-size:0.84rem; color:var(--muted); margin:0 0 14px;">
+        आपका पूरा डेटा आपके फ़ोन की लोकल स्टोरेज (IndexedDB) में सुरक्षित रहता है। बैकअप फ़ाइल सेव या रीस्टोर करें:
+      </p>
+      <div style="display:flex; flex-direction:column; gap:10px;">
+        <button class="btn btn-primary" id="exportDataBtn">⬇️ Export Full Backup (.json)</button>
+        <label class="btn btn-accent" style="cursor:pointer;">
+          ⬆️ Import Backup (.json)
+          <input type="file" id="importDataInput" accept=".json,application/json" class="hidden" />
+        </label>
+        <button class="btn btn-ghost" id="closeBackupModalBtn">बंद करें</button>
+      </div>
+    </div>
+  </div>
+
+  <!-- Fullscreen Image Lightbox -->
+  <div id="imageLightbox" class="lightbox">
+    <img id="lightboxImg" src="" alt="Preview" />
+  </div>
+
+  <!-- Toast Notification -->
+  <div id="toastBox" class="toast"></div>
+
+  <!-- Bottom Navigation Bar -->
+  <nav class="bottom-nav">
+    <button class="nav-item active" data-nav="home">
+      <span>🏠</span>
+      <span>Subjects</span>
+    </button>
+    <button class="nav-item" data-nav="daily">
+      <span>🎯</span>
+      <span>Daily</span>
+    </button>
+    <button class="nav-item" data-nav="randomtest">
+      <span>🎲</span>
+      <span>Random Test</span>
+    </button>
+    <button class="nav-item" data-nav="favorites">
+      <span>⭐</span>
+      <span>Saved</span>
+    </button>
+    <button class="nav-item" data-nav="search">
+      <span>🔍</span>
+      <span>Search</span>
+    </button>
+  </nav>
+
+  <script>
+    /* =====================================================================
+       Smart gyan organizer by Rajesh paliwal
+       Offline-first IndexedDB + Smart Noise Filter + Clickable Links +
+       Meaningful Full-Sentence Word-Tier MCQs (5 / 10 / 20) +
+       Global Random Test + Native Android & Browser Bilingual TTS
+       ===================================================================== */
+
+    const DB_NAME = "SmartGyanOrganizerDB_RajeshPaliwal";
+    const DB_VERSION = 1;
+    let db = null;
+
+    let appState = {
+      subjects: [],
+      topics: [],
+      subtopics: [],
+      dailyPick: { date: "", subtopicId: null }
+    };
+
+    let navState = {
+      view: "home",
+      subjectId: null,
+      topicId: null,
+      subtopicId: null
+    };
+
+    let modalContext = {
+      mode: "add",
+      entity: "subject",
+      targetId: null
+    };
+
+    let mediaRecorder = null;
+    let recordedChunks = [];
+    let nativeTtsActive = false;
+    let chunkPlaybackQueue = [];
+    let chunkPlaybackIndex = 0;
+    let isChunkPlaying = false;
+    let isChunkPaused = false;
+    let currentRandomTest = [];
+    let randomTestSelections = {};
+
+    function openDatabase() {
+      return new Promise((resolve) => {
+        if (!window.indexedDB) return resolve(null);
+        const req = indexedDB.open(DB_NAME, DB_VERSION);
+        req.onupgradeneeded = (e) => {
+          const database = e.target.result;
+          if (!database.objectStoreNames.contains("vault")) {
+            database.createObjectStore("vault", { keyPath: "id" });
+          }
+        };
+        req.onsuccess = (e) => resolve(e.target.result);
+        req.onerror = () => resolve(null);
+      });
+    }
+
+    async function loadAppState() {
+      db = await openDatabase();
+      if (db) {
+        try {
+          const data = await new Promise((resolve) => {
+            const tx = db.transaction("vault", "readonly");
+            const store = tx.objectStore("vault");
+            const req = store.get("mainState");
+            req.onsuccess = () => resolve(req.result ? req.result.payload : null);
+            req.onerror = () => resolve(null);
+          });
+          if (data) {
+            appState = data;
+            return;
+          }
+        } catch (err) {}
+      }
+      const fallback = localStorage.getItem(DB_NAME);
+      if (fallback) {
+        try {
+          appState = JSON.parse(fallback);
+          return;
+        } catch (e) {}
+      }
+      seedInitialData();
+      await saveAppState();
+    }
+
+    async function saveAppState() {
+      if (db) {
+        try {
+          await new Promise((resolve) => {
+            const tx = db.transaction("vault", "readwrite");
+            const store = tx.objectStore("vault");
+            store.put({ id: "mainState", payload: appState });
+            tx.oncomplete = () => resolve();
+            tx.onerror = () => resolve();
+          });
+        } catch (err) {}
+      }
+      try {
+        localStorage.setItem(DB_NAME, JSON.stringify(appState));
+      } catch (e) {}
+    }
+
+    function uid(prefix = "id") {
+      return prefix + "_" + Date.now() + "_" + Math.random().toString(36).slice(2, 7);
+    }
+
+    function showToast(msg, isError = false) {
+      const box = document.getElementById("toastBox");
+      box.textContent = msg;
+      box.style.background = isError ? "#ef4444" : "#10b981";
+      box.style.display = "block";
+      clearTimeout(box._timer);
+      box._timer = setTimeout(() => {
+        box.style.display = "none";
+      }, 3000);
+    }
+
+    function countWords(text) {
+      if (!text || !text.trim()) return 0;
+      const matches = text.trim().match(/[\u0900-\u097F]+|[A-Za-z0-9_]+(?:[-'][A-Za-z0-9_]+)*/g);
+      return matches ? matches.length : text.trim().split(/\s+/).filter(Boolean).length;
+    }
+
+    function getTargetMcqCountByWordCount(wordCount) {
+      if (wordCount > 1000) return 20;
+      if (wordCount > 500) return 10;
+      return 5;
+    }
+
+    // Filter out unreliable, speculative, filler, or unuseful AI/web lines
+    function isUnreliableOrUnusefulLine(line) {
+      const trimmed = (line || "").trim();
+      if (!trimmed) return true;
+
+      const lower = trimmed.toLowerCase();
+      const noisePatterns = [
+        /\b(as an ai|i am an ai|i do not have access|i cannot verify|cannot confirm|unverified|rumor|rumour|allegedly|speculation|click here|subscribe|sponsored|advertisement|cookie policy|privacy policy|terms of service|sign up|log in|hope this helps|let me know if you need)\b/i,
+        /(अफवाह|अपुष्ट|अनिश्चित|अनुमानित|संभवतः\s*अस्पष्ट|विश्वसनीय\s*नहीं|यहाँ\s*क्लिक\s*करें|सदस्यता\s*लें|विज्ञापन|प्रायोजित|मैं\s*एक\s*एआई|मेरे\s*पास\s*पुष्टि\s*नहीं|आशा\s*है\s*यह\s*मददगार\s*होगा)/i
+      ];
+
+      if (noisePatterns.some((re) => re.test(lower) || re.test(trimmed))) {
+        return true;
+      }
+
+      const meaningfulChars = trimmed.replace(/[^\p{L}\p{N}]/gu, "");
+      if (meaningfulChars.length < 2) {
+        return true;
+      }
+
+      return false;
+    }
+
+    function sanitizeContentLines(rawText) {
+      if (!rawText || !rawText.trim()) return "";
+      const lines = rawText
+        .split(/\r?\n/)
+        .map((l) => l.trim())
+        .filter((l) => !isUnreliableOrUnusefulLine(l));
+
+      const seen = new Set();
+      const uniqueLines = [];
+      for (const line of lines) {
+        const key = line.toLowerCase();
+        if (!seen.has(key)) {
+          seen.add(key);
+          uniqueLines.push(line);
+        }
+      }
+      return uniqueLines.join("\n");
+    }
+
+    function seedInitialData() {
+      const sHist = uid("sub");
+      const sGeo = uid("sub");
+      const sCA = uid("sub");
+      const sHealth = uid("sub");
+      const tHist1 = uid("top");
+      const tGeo1 = uid("top");
+      const tHealth1 = uid("top");
+      const stSample1 = uid("st");
+      const sampleText =
+        "सिंधु घाटी सभ्यता (Indus Valley Civilization) विश्व की प्राचीनतम नगरीय सभ्यताओं में से एक है, जो मुख्य रूप से सिंधु और सरस्वती नदी घाटी क्षेत्र में विकसित हुई थी।\n" +
+        "इस सभ्यता की सर्वप्रथम खोज वर्ष 1921 में दयाराम साहनी द्वारा हड़प्पा नामक पुरास्थल पर की गई थी, जिसके कारण इसे हड़प्पा सभ्यता भी कहा जाता है।\n" +
+        "मोहनजोदड़ो के उत्खनन से विशाल स्नानागार, अन्नागार तथा कांसे की नर्तकी की प्रसिद्ध मूर्ति प्राप्त हुई है।\n" +
+        "इस सभ्यता की नगर नियोजन प्रणाली ग्रिड पद्धति पर आधारित थी और पक्की ईंटों से बनी ढकी हुई जल निकासी व्यवस्था अत्यंत उन्नत थी।\n" +
+        "लोथल और सुतकागेंडोर इस सभ्यता के प्रमुख बंदरगाह नगर थे, जहाँ से मेसोपोटामिया के साथ समुद्री व्यापार संचालित होता था। संदर्भ लिंक: https://en.wikipedia.org/wiki/Indus_Valley_Civilisation";
+
+      const cleaned = sanitizeContentLines(sampleText);
+
+      appState = {
+        subjects: [
+          { id: sHist, name: "History", icon: "🏛️" },
+          { id: sGeo, name: "Geography", icon: "🌍" },
+          { id: sCA, name: "Current Affairs", icon: "📰" },
+          { id: sHealth, name: "Health", icon: "🩺" }
+        ],
+        topics: [
+          { id: tHist1, subjectId: sHist, name: "Ancient India", icon: "🏺" },
+          { id: tGeo1, subjectId: sGeo, name: "Indian Rivers", icon: "🏞️" },
+          { id: tHealth1, subjectId: sHealth, name: "Nutrition & Vitamins", icon: "🥗" }
+        ],
+        subtopics: [
+          {
+            id: stSample1,
+            topicId: tHist1,
+            title: "सिंधु घाटी सभ्यता (Indus Valley)",
+            rawText: cleaned,
+            organizedText: formatOrganizedText(cleaned),
+            mcqs: generateMCQsFromText(cleaned, "सिंधु घाटी सभ्यता"),
+            images: [],
+            audios: [],
+            favorite: true,
+            updatedAt: Date.now()
+          }
+        ],
+        dailyPick: {
+          date: new Date().toISOString().slice(0, 10),
+          subtopicId: stSample1
+        }
+      };
+    }
+
+    function generateSmartTitle(text) {
+      if (!text || !text.trim()) return "Untitled Note";
+      const clean = text.replace(/https?:\/\/[^\s]+/gi, " ").replace(/[#>*_`~]+/g, " ").replace(/\s+/g, " ").trim();
+      const firstLine = text
+        .split(/\r?\n/)
+        .map((l) => l.replace(/https?:\/\/[^\s]+/gi, " ").replace(/[#>*_`:\-]+/g, " ").trim())
+        .find((l) => l.length >= 3);
+      if (firstLine && firstLine.length <= 48) return firstLine;
+      const firstSentence = clean.split(/[।.?!\n]/)[0].trim();
+      const words = firstSentence.split(" ").filter(Boolean);
+      if (words.length <= 7) return firstSentence.slice(0, 48);
+      return words.slice(0, 6).join(" ") + "...";
+    }
+
+    function formatOrganizedText(raw) {
+      if (!raw || !raw.trim()) return "";
+      const lines = raw.split(/\r?\n/).map((l) => l.trim()).filter(Boolean);
+      const title = generateSmartTitle(raw);
+      const formattedLines = lines.map((line) => {
+        const cleanedHeading = line.replace(/^#+\s*/, "");
+        if (/^[-•*]\s+/.test(cleanedHeading) || /^\d+[.)]\s+/.test(cleanedHeading)) {
+          return "• " + cleanedHeading.replace(/^([-•*]|\d+[.)])\s+/, "");
+        }
+        if (cleanedHeading.endsWith(":") || cleanedHeading.length < 44) {
+          return "\n📌 " + cleanedHeading.replace(/:$/, "");
+        }
+        return "• " + cleanedHeading;
+      });
+      return `【 मुख्य विषय: ${title} 】\n\n` + formattedLines.join("\n");
+    }
+
+    function renderFormattedContentWithLinks(containerEl, text) {
+      containerEl.innerHTML = "";
+      const safeStr = String(text || "");
+      const urlRegex = /(https?:\/\/[^\s<>"')\]]+|www\.[^\s<>"')\]]+)/gi;
+      let lastIndex = 0;
+      let match;
+
+      while ((match = urlRegex.exec(safeStr)) !== null) {
+        const rawUrl = match[0];
+        const start = match.index;
+        if (start > lastIndex) {
+          containerEl.appendChild(document.createTextNode(safeStr.slice(lastIndex, start)));
+        }
+
+        const cleanUrl = rawUrl.replace(/[.,!?;:।]+$/, "");
+        const trailingPunct = rawUrl.slice(cleanUrl.length);
+        const href = /^https?:\/\//i.test(cleanUrl) ? cleanUrl : "https://" + cleanUrl;
+
+        const linkEl = document.createElement("a");
+        linkEl.href = href;
+        linkEl.target = "_blank";
+        linkEl.rel = "noopener noreferrer";
+        linkEl.className = "clickable-link";
+        linkEl.textContent = cleanUrl;
+        containerEl.appendChild(linkEl);
+
+        if (trailingPunct) {
+          containerEl.appendChild(document.createTextNode(trailingPunct));
+        }
+
+        lastIndex = start + rawUrl.length;
+      }
+
+      if (lastIndex < safeStr.length) {
+        containerEl.appendChild(document.createTextNode(safeStr.slice(lastIndex)));
+      }
+    }
+
+    function detectLanguage(text) {
+      if (!text) return "hi-IN";
+      const devanagariMatches = (text.match(/[\u0900-\u097F]/g) || []).length;
+      const latinMatches = (text.match(/[A-Za-z]/g) || []).length;
+      return devanagariMatches >= latinMatches ? "hi-IN" : "en-IN";
+    }
+
+    // Score sentence importance & extract only meaningful, complete sentences
+    function extractMeaningfulFullSentences(rawText) {
+      const textWithoutUrls = rawText.replace(/https?:\/\/[^\s]+/gi, " ");
+      // Protect abbreviations like ई. or Dr. or Mr. before splitting on full stops
+      const normalized = textWithoutUrls
+        .replace(/ई\./g, "ई__DOT__")
+        .replace(/\b(Dr|Mr|Mrs|Ms|Prof|St|No|vs|etc)\./gi, "$1__DOT__");
+
+      const rawSentences = normalized
+        .split(/(?<=[।?!])\s+|\r?\n+|(?<=\.)\s+/)
+        .map((s) =>
+          s
+            .replace(/__DOT__/g, ".")
+            .replace(/[#>*_`•\-]+/g, " ")
+            .replace(/^\d+[.)]\s*/, "")
+            .replace(/\s+/g, " ")
+            .trim()
+        )
+        .filter(Boolean);
+
+      // Keep only meaningful full sentences (at least 7 words, has verb/fact markers, not a bare heading)
+      const meaningful = rawSentences.filter((sent) => {
+        const wc = countWords(sent);
+        if (wc < 7) return false; // Exclude short headers/fragments
+        if (sent.endsWith(":")) return false; // Exclude section headings
+        if (isUnreliableOrUnusefulLine(sent)) return false;
+        return true;
+      });
+
+      // Fallback if user pasted shorter lines
+      const pool = meaningful.length > 0
+        ? meaningful
+        : rawSentences.filter((s) => countWords(s) >= 5 && !s.endsWith(":"));
+
+      // Rank importance score for each full sentence (dates, proper nouns, factual connectors, length)
+      return pool.map((sent, idx) => {
+        let score = 0;
+        const wc = countWords(sent);
+        if (wc >= 10 && wc <= 45) score += 4;
+        else if (wc > 45) score += 2;
+        if (/\b(1[0-9]{3}|20[0-2][0-9]|[0-9]{2,4})\b/.test(sent)) score += 4; // Historical year / numeric fact
+        if (/(क्योंकि|इसलिए|अर्थात|परिणामस्वरूप|महत्वपूर्ण|प्रमुख|स्थापना|अधिनियम|संविधान|सिद्धांत|कारण|उद्देश्य|विशेषता|because|therefore|important|significant|established|founded|principle|article|act|policy)/i.test(sent)) {
+          score += 3;
+        }
+        return { sentence: sent, originalIndex: idx, score };
+      });
+    }
+
+    // Generate longer, full-line, meaningful MCQs distributed randomly from start to end of content:
+    // <= 500 words -> 5 MCQs; 501..1000 words -> 10 MCQs; > 1000 words -> 20 MCQs
+    function generateMCQsFromText(rawText, topicTitle = "") {
+      if (!rawText || rawText.trim().length < 25) return [];
+      const textWithoutUrls = rawText.replace(/https?:\/\/[^\s]+/gi, " ");
+      const wordsTotal = countWords(textWithoutUrls);
+      const targetCount = getTargetMcqCountByWordCount(wordsTotal);
+      const isHindi = detectLanguage(textWithoutUrls) === "hi-IN";
+
+      const allScored = extractMeaningfulFullSentences(rawText);
+      if (!allScored.length) return [];
+
+      // Keep top meaningful sentences while preserving start-to-end document order
+      const sortedByImportance = [...allScored].sort((a, b) => b.score - a.score);
+      const keepLimit = Math.max(targetCount * 2, Math.ceil(allScored.length * 0.75));
+      const topIndices = new Set(sortedByImportance.slice(0, keepLimit).map((item) => item.originalIndex));
+      const orderedMeaningful = allScored.filter((item) => topIndices.has(item.originalIndex));
+
+      // Collect rich domain terms for realistic options
+      const stopWords = new Set([
+        "जिसके", "जिन्होंने", "उन्होंने", "इसके", "उनके", "अपने", "द्वारा", "लिए", "साथ", "किया", "गया", "गई", "होता", "होती", "प्रमुख", "महत्वपूर्ण", "अत्यंत", "कारण",
+        "which", "their", "there", "these", "those", "about", "after", "before", "during", "through", "between", "under", "other", "into", "from", "with"
+      ]);
+
+      const domainTerms = Array.from(
+        new Set(
+          orderedMeaningful
+            .map((x) => x.sentence)
+            .join(" ")
+            .replace(/[^\w\s\u0900-\u097F]/g, " ")
+            .split(/\s+/)
+            .filter((w) => w.length >= 4 && !stopWords.has(w.toLowerCase()))
+        )
+      );
+
+      // Partition orderedMeaningful across start-to-end segments and pick randomly in each segment
+      const selectedSet = new Set();
+      const chosenItems = [];
+
+      for (let q = 0; q < targetCount; q++) {
+        const segStart = Math.floor((q * orderedMeaningful.length) / targetCount);
+        const segEnd = Math.max(segStart + 1, Math.floor(((q + 1) * orderedMeaningful.length) / targetCount));
+        const candidates = [];
+        for (let idx = segStart; idx < Math.min(orderedMeaningful.length, segEnd); idx++) {
+          if (!selectedSet.has(idx)) candidates.push(idx);
+        }
+
+        let pickedIdx = -1;
+        if (candidates.length > 0) {
+          pickedIdx = candidates[Math.floor(Math.random() * candidates.length)];
+        } else {
+          const unused = [];
+          for (let idx = 0; idx < orderedMeaningful.length; idx++) {
+            if (!selectedSet.has(idx)) unused.push(idx);
+          }
+          if (unused.length > 0) {
+            pickedIdx = unused[Math.floor(Math.random() * unused.length)];
+          } else {
+            pickedIdx = Math.floor(Math.random() * orderedMeaningful.length);
+          }
+        }
+
+        selectedSet.add(pickedIdx);
+        chosenItems.push(orderedMeaningful[pickedIdx]);
+      }
+
+      // Randomize final question order
+      chosenItems.sort(() => Math.random() - 0.5);
+
+      const fallbackDists = isHindi
+        ? ["उपरोक्त में से कोई नहीं", "केवल सामान्य प्रशासनिक संदर्भ", "अनिर्धारित ऐतिहासिक तथ्य"]
+        : ["None of the above", "General administrative reference", "Unspecified historical fact"];
+
+      return chosenItems.map((item, idx) => {
+        const fullLine = item.sentence;
+        // Optionally include adjacent context sentence for longer, richer exam-style question stem
+        const nextNeighbor = orderedMeaningful.find((x) => x.originalIndex === item.originalIndex + 1);
+        const richContextLine =
+          nextNeighbor && countWords(fullLine) < 16
+            ? `${fullLine} ${nextNeighbor.sentence}`
+            : fullLine;
+
+        const yearMatch = fullLine.match(/\b(1[0-9]{3}|20[0-2][0-9]|[0-9]{2,4})\b/);
+        const candidateKeywords = fullLine
+          .replace(/[^\w\s\u0900-\u097F]/g, " ")
+          .split(/\s+/)
+          .filter((w) => w.length >= 4 && !stopWords.has(w.toLowerCase()));
+
+        let answer = "";
+        if (yearMatch) {
+          answer = yearMatch[0];
+        } else if (candidateKeywords.length > 0) {
+          // Pick a meaningful high-information keyword
+          const sortedKw = [...candidateKeywords].sort((a, b) => b.length - a.length);
+          const topSlice = sortedKw.slice(0, Math.min(4, sortedKw.length));
+          answer = topSlice[Math.floor(Math.random() * topSlice.length)];
+        } else {
+          answer = topicTitle || generateSmartTitle(textWithoutUrls) || "मुख्य तथ्य";
+        }
+
+        // Build full-line question stem (either full statement comprehension or full-line blank)
+        const useStatementStyle = idx % 2 === 1 && orderedMeaningful.length >= 4;
+        let questionText = "";
+        let options = [];
+        let correctIndex = 0;
+
+        if (useStatementStyle) {
+          // Full-sentence statement verification MCQ
+          const otherSentences = orderedMeaningful
+            .filter((x) => x.originalIndex !== item.originalIndex)
+            .sort(() => Math.random() - 0.5)
+            .slice(0, 3)
+            .map((x) => x.sentence);
+
+          if (otherSentences.length >= 2) {
+            questionText = isHindi
+              ? `"${topicTitle || "अध्ययन सामग्री"}" के संदर्भ में निम्नलिखित में से कौन-सा पूरा कथन तथ्यपरक रूप से सही है?`
+              : `With reference to "${topicTitle || "Study Material"}", which of the following complete statements is factually correct?`;
+
+            // Create plausible distorted full-line distractors from other lines
+            const falseStatements = otherSentences.map((s) => {
+              if (isHindi) {
+                return s.includes("नहीं")
+                  ? s.replace("नहीं", "अनिवार्य रूप से")
+                  : s.replace(/है।?$/, "नहीं माना जाता है।");
+              }
+              return s.includes(" not ")
+                ? s.replace(" not ", " always ")
+                : s.replace(/\.?$/, " is completely unrelated to this context.");
+            });
+
+            while (falseStatements.length < 3) {
+              falseStatements.push(
+                isHindi
+                  ? "इस विषय से संबंधित कोई भी ऐतिहासिक या तथ्यात्मक प्रमाण उपलब्ध नहीं है।"
+                  : "No historical or factual evidence exists in the provided study material."
+              );
+            }
+
+            options = [fullLine, ...falseStatements.slice(0, 3)].sort(() => Math.random() - 0.5);
+            correctIndex = options.indexOf(fullLine);
+          }
+        }
+
+        if (!questionText) {
+          const fullLineWithBlank = richContextLine.includes(answer)
+            ? richContextLine.replace(answer, "________")
+            : `${richContextLine} — (${isHindi ? "सही विकल्प चुनें" : "Select the correct term"})`;
+
+          questionText = isHindi
+            ? `"${topicTitle || "विषय"}" के अंतर्गत दिए गए पूर्ण कथन को सही विकल्प से पूरा कीजिए:\n"${fullLineWithBlank}"`
+            : `Complete the following full statement under "${topicTitle || "Topic"}":\n"${fullLineWithBlank}"`;
+
+          let distractors = [];
+          if (/^\d+$/.test(answer)) {
+            const n = parseInt(answer, 10);
+            distractors = [String(n + 1), String(Math.max(1, n - 2)), String(n + 5)];
+          } else {
+            distractors = domainTerms
+              .filter((w) => w.toLowerCase() !== answer.toLowerCase() && w.length >= 4)
+              .sort(() => Math.random() - 0.5)
+              .slice(0, 3);
+          }
+
+          let dIdx = 0;
+          while (distractors.length < 3) {
+            const fb = fallbackDists[dIdx % fallbackDists.length];
+            dIdx++;
+            if (!distractors.includes(fb) && fb !== answer) {
+              distractors.push(fb);
+            } else {
+              distractors.push(`${answer} (विकल्प ${distractors.length + 1})`);
+            }
+          }
+
+          options = [answer, ...distractors].sort(() => Math.random() - 0.5);
+          correctIndex = options.indexOf(answer);
+        }
+
+        return {
+          id: uid("mcq"),
+          question: questionText,
+          options,
+          correctIndex,
+          explanation: isHindi
+            ? `सही उत्तर "${options[correctIndex]}" है। पूर्ण संदर्भ पंक्ति: ${richContextLine}`
+            : `Correct answer is "${options[correctIndex]}". Complete reference line: ${richContextLine}`
+        };
+      });
+    }
+
+    function getAllAppMcqsWithMeta() {
+      const all = [];
+      appState.subtopics.forEach((st) => {
+        const topic = appState.topics.find((t) => t.id === st.topicId);
+        const subj = topic ? appState.subjects.find((s) => s.id === topic.subjectId) : null;
+        (st.mcqs || []).forEach((m) => {
+          all.push({
+            ...m,
+            subtopicTitle: st.title,
+            topicName: topic ? topic.name : "",
+            subjectName: subj ? subj.name : ""
+          });
+        });
+      });
+      return all;
+    }
+
+    function buildRandomTest(limit = 10) {
+      const pool = getAllAppMcqsWithMeta();
+      const shuffled = [...pool].sort(() => Math.random() - 0.5);
+      currentRandomTest = shuffled.slice(0, Math.min(limit, shuffled.length));
+      randomTestSelections = {};
+      renderRandomTest();
+    }
+
+    function renderRandomTest() {
+      const summaryEl = document.getElementById("randomTestSummary");
+      const listEl = document.getElementById("randomTestQuestions");
+      const resBox = document.getElementById("randomTestResultBox");
+      resBox.classList.add("hidden");
+      resBox.innerHTML = "";
+
+      const totalPoolCount = getAllAppMcqsWithMeta().length;
+      summaryEl.innerHTML = `
+        <span class="info-chip">📚 Total App MCQs: ${totalPoolCount}</span>
+        <span class="info-chip">🎲 Test Questions: ${currentRandomTest.length}</span>
+      `;
+
+      if (!currentRandomTest.length) {
+        listEl.innerHTML = `<div class="panel" style="color:var(--muted);">अभी ऐप में कोई MCQ उपलब्ध नहीं है। किसी Subtopic में कंटेंट जोड़ें ताकि MCQs बनें।</div>`;
+        return;
+      }
+
+      listEl.innerHTML = "";
+      currentRandomTest.forEach((mcq, qIdx) => {
+        const card = document.createElement("div");
+        card.className = "mcq-card";
+
+        const meta = document.createElement("div");
+        meta.className = "search-result-path";
+        meta.textContent = `${mcq.subjectName || "Subject"} › ${mcq.topicName || "Topic"} › ${mcq.subtopicTitle || "Subtopic"}`;
+        card.appendChild(meta);
+
+        const qDiv = document.createElement("div");
+        qDiv.className = "mcq-q";
+        qDiv.style.whiteSpace = "pre-wrap";
+        qDiv.textContent = `Q${qIdx + 1}. ${mcq.question}`;
+        card.appendChild(qDiv);
+
+        mcq.options.forEach((optText, oIdx) => {
+          const btn = document.createElement("button");
+          btn.className = "mcq-opt";
+          if (randomTestSelections[qIdx] === oIdx) {
+            btn.style.borderColor = "#3b82f6";
+            btn.style.background = "rgba(59, 130, 246, 0.18)";
+            btn.style.fontWeight = "700";
+          }
+          btn.textContent = `${String.fromCharCode(65 + oIdx)}. ${optText}`;
+          btn.onclick = () => {
+            randomTestSelections[qIdx] = oIdx;
+            renderRandomTest();
+          };
+          card.appendChild(btn);
+        });
+
+        listEl.appendChild(card);
+      });
+    }
+
+    function submitRandomTest() {
+      if (!currentRandomTest.length) {
+        showToast("पहले Random Test शुरू करें!", true);
+        return;
+      }
+      let correctCount = 0;
+      const cards = document.querySelectorAll("#randomTestQuestions .mcq-card");
+
+      currentRandomTest.forEach((mcq, qIdx) => {
+        const chosen = randomTestSelections[qIdx];
+        if (chosen === mcq.correctIndex) correctCount++;
+
+        const card = cards[qIdx];
+        if (!card) return;
+        const btns = card.querySelectorAll(".mcq-opt");
+        btns.forEach((b, idx) => {
+          b.disabled = true;
+          if (idx === mcq.correctIndex) b.classList.add("correct");
+          if (chosen === idx && idx !== mcq.correctIndex) b.classList.add("wrong");
+        });
+
+        const exp = document.createElement("div");
+        exp.className = "mcq-exp";
+        exp.style.display = "block";
+        exp.textContent = "💡 " + mcq.explanation;
+        card.appendChild(exp);
+      });
+
+      const pct = Math.round((correctCount / currentRandomTest.length) * 100);
+      const resBox = document.getElementById("randomTestResultBox");
+      resBox.classList.remove("hidden");
+      resBox.innerHTML = `
+        <h3 style="margin:0 0 6px;">📊 Random Test Result</h3>
+        <div style="font-size:1rem; font-weight:800; color:#10b981;">
+          Score: ${correctCount} / ${currentRandomTest.length} (${pct}%)
+        </div>
+        <div style="font-size:0.82rem; color:var(--muted); margin-top:4px;">
+          नया रैंडम सेट पाने के लिए ऊपर "🔀 नया Random Test" दबाएं।
+        </div>
+      `;
+      resBox.scrollIntoView({ behavior: "smooth" });
+    }
+
+    function getDailySubtopic() {
+      if (!appState.subtopics.length) return null;
+      const today = new Date().toISOString().slice(0, 10);
+      let chosen = appState.subtopics.find((s) => s.id === appState.dailyPick?.subtopicId);
+      if (appState.dailyPick?.date !== today || !chosen) {
+        const rand = appState.subtopics[Math.floor(Math.random() * appState.subtopics.length)];
+        appState.dailyPick = { date: today, subtopicId: rand.id };
+        saveAppState();
+        chosen = rand;
+      }
+      return chosen;
+    }
+
+    function pickNewRandomDaily() {
+      if (!appState.subtopics.length) return;
+      const today = new Date().toISOString().slice(0, 10);
+      const others = appState.subtopics.filter((s) => s.id !== appState.dailyPick?.subtopicId);
+      const pool = others.length ? others : appState.subtopics;
+      const rand = pool[Math.floor(Math.random() * pool.length)];
+      appState.dailyPick = { date: today, subtopicId: rand.id };
+      saveAppState();
+      renderDailyCard();
+      showToast("🎯 नया Daily Subtopic चुना गया!");
+    }
+
+    function setView(viewName, ids = {}) {
+      stopTTS();
+      navState.view = viewName;
+      if (ids.subjectId !== undefined) navState.subjectId = ids.subjectId;
+      if (ids.topicId !== undefined) navState.topicId = ids.topicId;
+      if (ids.subtopicId !== undefined) navState.subtopicId = ids.subtopicId;
+
+      ["homeView", "topicsView", "subtopicsView", "workspaceView", "randomTestView", "favoritesView", "searchView"].forEach((v) => {
+        document.getElementById(v).classList.add("hidden");
+      });
+      document.querySelectorAll(".nav-item").forEach((btn) => btn.classList.remove("active"));
+
+      if (viewName === "home") {
+        document.getElementById("homeView").classList.remove("hidden");
+        document.querySelector('[data-nav="home"]').classList.add("active");
+        renderHome();
+      } else if (viewName === "topics") {
+        document.getElementById("topicsView").classList.remove("hidden");
+        document.querySelector('[data-nav="home"]').classList.add("active");
+        renderTopics();
+      } else if (viewName === "subtopics") {
+        document.getElementById("subtopicsView").classList.remove("hidden");
+        document.querySelector('[data-nav="home"]').classList.add("active");
+        renderSubtopics();
+      } else if (viewName === "workspace") {
+        document.getElementById("workspaceView").classList.remove("hidden");
+        document.querySelector('[data-nav="home"]').classList.add("active");
+        renderWorkspace();
+      } else if (viewName === "randomtest") {
+        document.getElementById("randomTestView").classList.remove("hidden");
+        document.querySelector('[data-nav="randomtest"]').classList.add("active");
+        buildRandomTest(10);
+      } else if (viewName === "favorites") {
+        document.getElementById("favoritesView").classList.remove("hidden");
+        document.querySelector('[data-nav="favorites"]').classList.add("active");
+        renderFavorites();
+      } else if (viewName === "search") {
+        document.getElementById("searchView").classList.remove("hidden");
+        document.querySelector('[data-nav="search"]').classList.add("active");
+      }
+
+      renderBreadcrumbs();
+      window.scrollTo({ top: 0, behavior: "smooth" });
+    }
+
+    function renderBreadcrumbs() {
+      const bar = document.getElementById("breadcrumbBar");
+      const subj = appState.subjects.find((s) => s.id === navState.subjectId);
+      const top = appState.topics.find((t) => t.id === navState.topicId);
+      const sub = appState.subtopics.find((st) => st.id === navState.subtopicId);
+
+      let html = `<span class="crumb-link" onclick="setView('home')">🏠 Home</span>`;
+      if (subj && (navState.view === "topics" || navState.view === "subtopics" || navState.view === "workspace")) {
+        html += ` › <span class="crumb-link" onclick="setView('topics', {subjectId:'${subj.id}'})">${subj.icon || "📚"} ${escapeHtml(subj.name)}</span>`;
+      }
+      if (top && (navState.view === "subtopics" || navState.view === "workspace")) {
+        html += ` › <span class="crumb-link" onclick="setView('subtopics', {topicId:'${top.id}'})">${top.icon || "📂"} ${escapeHtml(top.name)}</span>`;
+      }
+      if (sub && navState.view === "workspace") {
+        html += ` › <span>📝 ${escapeHtml(sub.title)}</span>`;
+      }
+      if (navState.view === "randomtest") {
+        html += ` › <span>🎲 Random Test</span>`;
+      }
+      bar.innerHTML = html;
+    }
+
+    function renderDailyCard() {
+      const card = document.getElementById("dailyReminderCard");
+      const st = getDailySubtopic();
+      if (!st) {
+        card.innerHTML = `<div class="daily-badge">🎯 Daily Revision Reminder</div><div class="daily-title">अभी कोई Subtopic नहीं है</div>`;
+        return;
+      }
+      const topic = appState.topics.find((t) => t.id === st.topicId);
+      const subj = topic ? appState.subjects.find((s) => s.id === topic.subjectId) : null;
+
+      card.innerHTML = `
+        <div style="display:flex; justify-content:space-between; align-items:center; gap:8px;">
+          <span class="daily-badge">🎯 Daily Revision Subtopic</span>
+          <button class="btn btn-ghost btn-sm" onclick="pickNewRandomDaily()">🔀 बदलें</button>
+        </div>
+        <div class="daily-title">${escapeHtml(st.title)}</div>
+        <div class="daily-meta">${subj ? escapeHtml(subj.name) : "Subject"} › ${topic ? escapeHtml(topic.name) : "Topic"} • ${(st.mcqs || []).length} MCQs</div>
+        <button class="btn btn-accent btn-sm" onclick="openSubtopicDirect('${st.id}')">📖 अभी दोहराएं (Revise Now)</button>
+      `;
+    }
+
+    function renderHome() {
+      renderDailyCard();
+      const grid = document.getElementById("subjectsGrid");
+      grid.innerHTML = "";
+
+      appState.subjects.forEach((subj) => {
+        const topicCount = appState.topics.filter((t) => t.subjectId === subj.id).length;
+        const card = document.createElement("div");
+        card.className = "square-card";
+        card.innerHTML = `
+          <div class="sq-top">
+            <div class="sq-icon">${subj.icon || "📚"}</div>
+            <div class="sq-actions">
+              <button class="mini-btn" title="Edit" onclick="event.stopPropagation(); openModal('edit', 'subject', '${subj.id}')">✏️</button>
+              <button class="mini-btn" title="Delete" onclick="event.stopPropagation(); deleteEntity('subject', '${subj.id}')">🗑️</button>
+            </div>
+          </div>
+          <div class="sq-title">${escapeHtml(subj.name)}</div>
+          <div class="sq-footer"><span>${topicCount} Topics</span><span>खोलें →</span></div>
+        `;
+        card.onclick = () => setView("topics", { subjectId: subj.id });
+        grid.appendChild(card);
+      });
+
+      const addCard = document.createElement("div");
+      addCard.className = "square-card add-square";
+      addCard.innerHTML = `<div class="add-plus">+</div><div class="sq-title" style="font-size:0.9rem;">नया Subject जोड़ें</div>`;
+      addCard.onclick = () => openModal("add", "subject");
+      grid.appendChild(addCard);
+    }
+
+    function renderTopics() {
+      const subj = appState.subjects.find((s) => s.id === navState.subjectId);
+      if (!subj) return setView("home");
+      document.getElementById("topicsHeading").textContent = `${subj.icon || "📚"} ${subj.name} — Topics`;
+      const grid = document.getElementById("topicsGrid");
+      grid.innerHTML = "";
+
+      appState.topics.filter((t) => t.subjectId === subj.id).forEach((top) => {
+        const stCount = appState.subtopics.filter((st) => st.topicId === top.id).length;
+        const card = document.createElement("div");
+        card.className = "square-card";
+        card.innerHTML = `
+          <div class="sq-top">
+            <div class="sq-icon">${top.icon || "📂"}</div>
+            <div class="sq-actions">
+              <button class="mini-btn" title="Edit" onclick="event.stopPropagation(); openModal('edit', 'topic', '${top.id}')">✏️</button>
+              <button class="mini-btn" title="Delete" onclick="event.stopPropagation(); deleteEntity('topic', '${top.id}')">🗑️</button>
+            </div>
+          </div>
+          <div class="sq-title">${escapeHtml(top.name)}</div>
+          <div class="sq-footer"><span>${stCount} Subtopics</span><span>खोलें →</span></div>
+        `;
+        card.onclick = () => setView("subtopics", { topicId: top.id });
+        grid.appendChild(card);
+      });
+
+      const addCard = document.createElement("div");
+      addCard.className = "square-card add-square";
+      addCard.innerHTML = `<div class="add-plus">+</div><div class="sq-title" style="font-size:0.9rem;">नया Topic जोड़ें</div>`;
+      addCard.onclick = () => openModal("add", "topic");
+      grid.appendChild(addCard);
+    }
+
+    function renderSubtopics() {
+      const top = appState.topics.find((t) => t.id === navState.topicId);
+      if (!top) return setView("home");
+      document.getElementById("subtopicsHeading").textContent = `${top.icon || "📂"} ${top.name} — Subtopics`;
+      const grid = document.getElementById("subtopicsGrid");
+      grid.innerHTML = "";
+
+      appState.subtopics.filter((st) => st.topicId === top.id).forEach((st) => {
+        const card = document.createElement("div");
+        card.className = "square-card";
+        const mediaBadges = [
+          (st.images || []).length ? `🖼️${st.images.length}` : "",
+          (st.audios || []).length ? `🎙️${st.audios.length}` : "",
+          (st.mcqs || []).length ? `📝${st.mcqs.length}` : ""
+        ].filter(Boolean).join(" ");
+
+        card.innerHTML = `
+          <div class="sq-top">
+            <div class="sq-icon">${st.favorite ? "⭐" : "📄"}</div>
+            <div class="sq-actions">
+              <button class="mini-btn" title="Delete" onclick="event.stopPropagation(); deleteEntity('subtopic', '${st.id}')">🗑️</button>
+            </div>
+          </div>
+          <div class="sq-title">${escapeHtml(st.title)}</div>
+          <div class="sq-footer"><span>${mediaBadges || "Notes"}</span><span>पढ़ें →</span></div>
+        `;
+        card.onclick = () => setView("workspace", { subtopicId: st.id });
+        grid.appendChild(card);
+      });
+
+      const addCard = document.createElement("div");
+      addCard.className = "square-card add-square";
+      addCard.innerHTML = `<div class="add-plus">+</div><div class="sq-title" style="font-size:0.9rem;">नया Subtopic जोड़ें</div>`;
+      addCard.onclick = () => createAndOpenSubtopic();
+      grid.appendChild(addCard);
+    }
+
+    function createAndOpenSubtopic() {
+      const newSt = {
+        id: uid("st"),
+        topicId: navState.topicId,
+        title: "New Subtopic Note",
+        rawText: "",
+        organizedText: "",
+        mcqs: [],
+        images: [],
+        audios: [],
+        favorite: false,
+        updatedAt: Date.now()
+      };
+      appState.subtopics.unshift(newSt);
+      saveAppState();
+      setView("workspace", { subtopicId: newSt.id });
+    }
+
+    function openSubtopicDirect(subtopicId) {
+      const st = appState.subtopics.find((s) => s.id === subtopicId);
+      if (!st) return;
+      const top = appState.topics.find((t) => t.id === st.topicId);
+      setView("workspace", { subjectId: top ? top.subjectId : null, topicId: st.topicId, subtopicId: st.id });
+    }
+
+    function renderWorkspace() {
+      const st = appState.subtopics.find((s) => s.id === navState.subtopicId);
+      if (!st) return setView("home");
+      document.getElementById("subtopicTitleInput").value = st.title || "";
+      document.getElementById("rawContentInput").value = st.rawText || "";
+
+      const displayText = st.organizedText || st.rawText || "अभी कोई कंटेंट सेव नहीं है। ऊपर लिखें या Paste करें।";
+      renderFormattedContentWithLinks(document.getElementById("organizedContentDisplay"), displayText);
+
+      const wc = countWords((st.rawText || "").replace(/https?:\/\/[^\s]+/gi, " "));
+      const targetMcqs = getTargetMcqCountByWordCount(wc);
+      document.getElementById("contentStatsRow").innerHTML = `
+        <span class="info-chip">📝 Words: ${wc}</span>
+        <span class="info-chip">🎯 Target MCQs: ${targetMcqs}</span>
+        <span class="info-chip">✅ Generated MCQs: ${(st.mcqs || []).length}</span>
+      `;
+
+      document.getElementById("favSubtopicBtn").textContent = st.favorite ? "⭐ Favorited" : "☆ Favorite";
+      const lang = detectLanguage(st.rawText || st.title);
+      document.getElementById("detectedLangBadge").textContent =
+        lang === "hi-IN" ? "Detected: Hindi (हिन्दी)" : "Detected: English";
+
+      const nativeTts = getNativeCapacitorTTS();
+      const hasWebTts = "speechSynthesis" in window && typeof SpeechSynthesisUtterance !== "undefined";
+      const statusEl = document.getElementById("ttsEngineStatus");
+      if (nativeTts) {
+        statusEl.textContent = "✅ Native Android Voice Engine तैयार है (Hindi & English Auto-Detect)।";
+      } else if (hasWebTts) {
+        statusEl.textContent = "🔊 Browser Voice Engine तैयार है (सुनिश्चित करें कि Media Volume चालू हो)।";
+      } else {
+        statusEl.textContent = "ℹ️ यदि WebView में TTS बंद हो, तो नई APK (Native TTS सहित) इंस्टॉल करें या नीचे Audio Note रिकॉर्ड करें।";
+      }
+
+      renderSubtopicImages(st);
+      renderSubtopicAudios(st);
+      renderMCQs(st);
+    }
+
+    function processAndOrganizeSubtopic(autoFromPaste = false) {
+      const st = appState.subtopics.find((s) => s.id === navState.subtopicId);
+      if (!st) return;
+      const rawInput = document.getElementById("rawContentInput").value.trim();
+      if (!rawInput) {
+        showToast("पहले कुछ कंटेंट लिखें या Paste करें!", true);
+        return;
+      }
+
+      const cleanedRaw = sanitizeContentLines(rawInput);
+      const removedLinesCount =
+        rawInput.split(/\r?\n/).filter((l) => l.trim()).length -
+        (cleanedRaw ? cleanedRaw.split(/\r?\n/).filter((l) => l.trim()).length : 0);
+
+      st.rawText = cleanedRaw || rawInput;
+      document.getElementById("rawContentInput").value = st.rawText;
+
+      const currentTitle = document.getElementById("subtopicTitleInput").value.trim();
+      if (autoFromPaste || !currentTitle || currentTitle === "New Subtopic Note") {
+        st.title = generateSmartTitle(st.rawText);
+        document.getElementById("subtopicTitleInput").value = st.title;
+      } else {
+        st.title = currentTitle;
+      }
+
+      st.organizedText = formatOrganizedText(st.rawText);
+      st.mcqs = generateMCQsFromText(st.rawText, st.title);
+      st.updatedAt = Date.now();
+      saveAppState();
+      renderWorkspace();
+      renderBreadcrumbs();
+
+      const extraNote = removedLinesCount > 0 ? ` (${removedLinesCount} अनावश्यक पंक्तियाँ हटीं)` : "";
+      showToast(`✨ ${st.mcqs.length} अर्थपूर्ण MCQs बने${extraNote}!`);
+    }
+
+    function renderSubtopicImages(st) {
+      const grid = document.getElementById("subtopicImagesGrid");
+      grid.innerHTML = "";
+      (st.images || []).forEach((imgObj, idx) => {
+        const item = document.createElement("div");
+        item.className = "media-item";
+        item.innerHTML = `<img src="${imgObj.dataUrl}" alt="Attached Image" onclick="openLightbox('${imgObj.dataUrl}')" /><button class="media-del" onclick="removeSubtopicImage(${idx})">✕</button>`;
+        grid.appendChild(item);
+      });
+    }
+
+    function removeSubtopicImage(idx) {
+      const st = appState.subtopics.find((s) => s.id === navState.subtopicId);
+      if (!st) return;
+      st.images.splice(idx, 1);
+      saveAppState();
+      renderSubtopicImages(st);
+    }
+
+    function handleImageFiles(fileList) {
+      const st = appState.subtopics.find((s) => s.id === navState.subtopicId);
+      if (!st || !fileList || !fileList.length) return;
+      Array.from(fileList).forEach((file) => {
+        const reader = new FileReader();
+        reader.onload = (e) => {
+          compressImageDataUrl(e.target.result, 1024, 0.78).then((compressedUrl) => {
+            st.images = st.images || [];
+            st.images.push({ id: uid("img"), name: file.name || "Photo", dataUrl: compressedUrl, createdAt: Date.now() });
+            saveAppState();
+            renderSubtopicImages(st);
+            showToast("🖼️ Image सेव हो गई!");
+          });
+        };
+        reader.readAsDataURL(file);
+      });
+    }
+
+    function compressImageDataUrl(dataUrl, maxSide = 1024, quality = 0.78) {
+      return new Promise((resolve) => {
+        const img = new Image();
+        img.onload = () => {
+          let w = img.width, h = img.height;
+          if (w > maxSide || h > maxSide) {
+            if (w > h) { h = Math.round((h * maxSide) / w); w = maxSide; }
+            else { w = Math.round((w * maxSide) / h); h = maxSide; }
+          }
+          const canvas = document.createElement("canvas");
+          canvas.width = w; canvas.height = h;
+          canvas.getContext("2d").drawImage(img, 0, 0, w, h);
+          resolve(canvas.toDataURL("image/jpeg", quality));
+        };
+        img.onerror = () => resolve(dataUrl);
+        img.src = dataUrl;
+      });
+    }
+
+    function renderSubtopicAudios(st) {
+      const list = document.getElementById("subtopicAudioList");
+      list.innerHTML = "";
+      (st.audios || []).forEach((aud, idx) => {
+        const div = document.createElement("div");
+        div.className = "audio-card";
+        div.innerHTML = `<div style="display:flex; justify-content:space-between; align-items:center; font-size:0.8rem;"><span>🎙️ ${escapeHtml(aud.name || "Voice Note " + (idx + 1))}</span><button class="mini-btn" onclick="removeSubtopicAudio(${idx})">🗑️ Delete</button></div><audio controls src="${aud.dataUrl}"></audio>`;
+        list.appendChild(div);
+      });
+    }
+
+    function removeSubtopicAudio(idx) {
+      const st = appState.subtopics.find((s) => s.id === navState.subtopicId);
+      if (!st) return;
+      st.audios.splice(idx, 1);
+      saveAppState();
+      renderSubtopicAudios(st);
+    }
+
+    async function startAudioRecording() {
+      if (!navigator.mediaDevices || !navigator.mediaDevices.getUserMedia) {
+        showToast("इस डिवाइस पर Microphone उपलब्ध नहीं है।", true);
+        return;
+      }
+      try {
+        const stream = await navigator.mediaDevices.getUserMedia({ audio: true });
+        recordedChunks = [];
+        mediaRecorder = new MediaRecorder(stream);
+        mediaRecorder.ondataavailable = (e) => { if (e.data && e.data.size > 0) recordedChunks.push(e.data); };
+        mediaRecorder.onstop = () => {
+          stream.getTracks().forEach((t) => t.stop());
+          const blob = new Blob(recordedChunks, { type: "audio/webm" });
+          const reader = new FileReader();
+          reader.onloadend = () => {
+            const st = appState.subtopics.find((s) => s.id === navState.subtopicId);
+            if (!st) return;
+            st.audios = st.audios || [];
+            st.audios.push({ id: uid("aud"), name: "Voice Note " + new Date().toLocaleTimeString([], { hour: "2-digit", minute: "2-digit" }), dataUrl: reader.result });
+            saveAppState();
+            renderSubtopicAudios(st);
+            showToast("🎙️ Audio Recording सेव हो गई!");
+          };
+          reader.readAsDataURL(blob);
+        };
+        mediaRecorder.start();
+        document.getElementById("startRecordBtn").classList.add("hidden");
+        document.getElementById("stopRecordBtn").classList.remove("hidden");
+        document.getElementById("recordStatusText").textContent = "● Recording चल रही है...";
+      } catch (err) {
+        showToast("Microphone Permission दें ताकि रिकॉर्डिंग हो सके।", true);
+      }
+    }
+
+    function stopAudioRecording() {
+      if (mediaRecorder && mediaRecorder.state !== "inactive") mediaRecorder.stop();
+      document.getElementById("startRecordBtn").classList.remove("hidden");
+      document.getElementById("stopRecordBtn").classList.add("hidden");
+      document.getElementById("recordStatusText").textContent = "";
+    }
+
+    // -------------------- Bilingual TTS Engine (Native Capacitor + Chunked Browser SpeechSynthesis) --------------------
+    function getNativeCapacitorTTS() {
+      const cap = window.Capacitor;
+      if (cap && cap.Plugins && cap.Plugins.TextToSpeech) {
+        return cap.Plugins.TextToSpeech;
+      }
+      if (window.TextToSpeech && typeof window.TextToSpeech.speak === "function") {
+        return window.TextToSpeech;
+      }
+      return null;
+    }
+
+    function splitTextIntoSpeechChunks(text, maxLen = 220) {
+      const sentences = text.split(/(?<=[।.?!])\s+|\r?\n+/).map((s) => s.trim()).filter(Boolean);
+      const chunks = [];
+      let current = "";
+      for (const s of sentences) {
+        if ((current + " " + s).trim().length <= maxLen) {
+          current = (current + " " + s).trim();
+        } else {
+          if (current) chunks.push(current);
+          if (s.length <= maxLen) {
+            current = s;
+          } else {
+            for (let i = 0; i < s.length; i += maxLen) {
+              chunks.push(s.slice(i, i + maxLen));
+            }
+            current = "";
+          }
+        }
+      }
+      if (current) chunks.push(current);
+      return chunks;
+    }
+
+    function speakNextBrowserChunk(lang, rate) {
+      if (!isChunkPlaying || isChunkPaused) return;
+      if (chunkPlaybackIndex >= chunkPlaybackQueue.length) {
+        isChunkPlaying = false;
+        return;
+      }
+
+      const chunkText = chunkPlaybackQueue[chunkPlaybackIndex];
+      const utterance = new SpeechSynthesisUtterance(chunkText);
+      utterance.lang = lang;
+      utterance.rate = rate;
+
+      const voices = window.speechSynthesis.getVoices() || [];
+      const prefix = lang.slice(0, 2).toLowerCase();
+      const matchedVoice =
+        voices.find((v) => v.lang && v.lang.toLowerCase().startsWith(lang.toLowerCase())) ||
+        voices.find((v) => v.lang && v.lang.toLowerCase().startsWith(prefix));
+
+      if (matchedVoice) utterance.voice = matchedVoice;
+
+      utterance.onend = () => {
+        chunkPlaybackIndex++;
+        speakNextBrowserChunk(lang, rate);
+      };
+
+      utterance.onerror = () => {
+        isChunkPlaying = false;
+        showToast("TTS आवाज़ नहीं चल सकी। कृपया नई APK इंस्टॉल करें या Phone TTS Settings चेक करें।", true);
+      };
+
+      window.speechSynthesis.speak(utterance);
+    }
+
+    async function playTTS() {
+      const st = appState.subtopics.find((s) => s.id === navState.subtopicId);
+      const raw = (st && (st.rawText || st.organizedText)) || "";
+      const text = raw.replace(/https?:\/\/[^\s]+/gi, "").replace(/[#>*_`•📌【】]+/g, " ").replace(/\s+/g, " ").trim();
+      if (!text) {
+        showToast("पढ़ने के लिए कोई कंटेंट नहीं है।", true);
+        return;
+      }
+
+      const lang = detectLanguage(text);
+      const rate = parseFloat(document.getElementById("ttsRateSelect").value || "1");
+
+      // 1. Prefer Native Android Capacitor TextToSpeech Plugin (works reliably inside Android APK WebView)
+      const nativeTts = getNativeCapacitorTTS();
+      if (nativeTts && typeof nativeTts.speak === "function") {
+        try {
+          await stopTTS();
+          nativeTtsActive = true;
+          showToast(lang === "hi-IN" ? "🔊 हिन्दी में पढ़ रहा है..." : "🔊 Reading in English...");
+          const chunks = splitTextIntoSpeechChunks(text, 350);
+          for (const chunk of chunks) {
+            if (!nativeTtsActive) break;
+            await nativeTts.speak({
+              text: chunk,
+              lang,
+              rate,
+              pitch: 1.0,
+              volume: 1.0,
+              category: "ambient"
+            });
+          }
+          nativeTtsActive = false;
+          return;
+        } catch (err) {
+          nativeTtsActive = false;
+        }
+      }
+
+      // 2. Fallback to Browser Web SpeechSynthesis API (chunked to avoid 4000-char silent cutoff on Android Chrome)
+      if ("speechSynthesis" in window && typeof SpeechSynthesisUtterance !== "undefined") {
+        if (isChunkPaused && window.speechSynthesis.paused) {
+          isChunkPaused = false;
+          window.speechSynthesis.resume();
+          return;
+        }
+
+        window.speechSynthesis.cancel();
+        chunkPlaybackQueue = splitTextIntoSpeechChunks(text, 220);
+        chunkPlaybackIndex = 0;
+        isChunkPlaying = true;
+        isChunkPaused = false;
+
+        const startSpeaking = () => {
+          showToast(lang === "hi-IN" ? "🔊 हिन्दी में पढ़ रहा है..." : "🔊 Reading in English...");
+          speakNextBrowserChunk(lang, rate);
+        };
+
+        const voices = window.speechSynthesis.getVoices() || [];
+        if (voices.length === 0 && "onvoiceschanged" in window.speechSynthesis) {
+          let fired = false;
+          const handler = () => {
+            if (fired) return;
+            fired = true;
+            window.speechSynthesis.onvoiceschanged = null;
+            startSpeaking();
+          };
+          window.speechSynthesis.onvoiceschanged = handler;
+          setTimeout(handler, 300);
+        } else {
+          startSpeaking();
+        }
+        return;
+      }
+
+      // 3. Clear guidance when old APK WebView lacks native plugin
+      showToast("इस पुराने APK WebView में TTS इंजन उपलब्ध नहीं है—कृपया नई अपडेटेड APK इंस्टॉल करें!", true);
+    }
+
+    async function pauseTTS() {
+      if ("speechSynthesis" in window && window.speechSynthesis.speaking) {
+        isChunkPaused = true;
+        window.speechSynthesis.pause();
+      }
+    }
+
+    async function stopTTS() {
+      nativeTtsActive = false;
+      isChunkPlaying = false;
+      isChunkPaused = false;
+      chunkPlaybackQueue = [];
+      chunkPlaybackIndex = 0;
+
+      const nativeTts = getNativeCapacitorTTS();
+      if (nativeTts && typeof nativeTts.stop === "function") {
+        try {
+          await nativeTts.stop();
+        } catch (e) {}
+      }
+      if ("speechSynthesis" in window) {
+        window.speechSynthesis.cancel();
+      }
+    }
+
+    function renderMCQs(st) {
+      const container = document.getElementById("mcqContainer");
+      const mcqs = st.mcqs || [];
+      if (!mcqs.length) {
+        container.innerHTML = `<div style="font-size:0.85rem; color:var(--muted);">कंटेंट लिखें या Paste करें, अर्थपूर्ण एवं विस्तृत MCQ प्रश्न यहाँ अपने आप बन जाएंगे।</div>`;
+        return;
+      }
+      container.innerHTML = "";
+      mcqs.forEach((mcq, qIdx) => {
+        const card = document.createElement("div");
+        card.className = "mcq-card";
+        const qDiv = document.createElement("div");
+        qDiv.className = "mcq-q";
+        qDiv.style.whiteSpace = "pre-wrap";
+        qDiv.textContent = `Q${qIdx + 1}. ${mcq.question}`;
+        card.appendChild(qDiv);
+
+        const expDiv = document.createElement("div");
+        expDiv.className = "mcq-exp";
+        expDiv.textContent = "💡 " + mcq.explanation;
+
+        mcq.options.forEach((optText, oIdx) => {
+          const btn = document.createElement("button");
+          btn.className = "mcq-opt";
+          btn.textContent = `${String.fromCharCode(65 + oIdx)}. ${optText}`;
+          btn.onclick = () => {
+            card.querySelectorAll(".mcq-opt").forEach((b, idx) => {
+              b.disabled = true;
+              if (idx === mcq.correctIndex) b.classList.add("correct");
+            });
+            if (oIdx !== mcq.correctIndex) btn.classList.add("wrong");
+            expDiv.style.display = "block";
+          };
+          card.appendChild(btn);
+        });
+        card.appendChild(expDiv);
+        container.appendChild(card);
+      });
+    }
+
+    function runGlobalSearch(query) {
+      const q = (query || "").trim().toLowerCase();
+      document.getElementById("clearSearchBtn").style.display = q ? "block" : "none";
+      if (!q) { if (navState.view === "search") setView("home"); return; }
+      setView("search");
+      const list = document.getElementById("searchResultsList");
+      list.innerHTML = "";
+      let count = 0;
+
+      appState.subjects.forEach((s) => {
+        if (s.name.toLowerCase().includes(q)) {
+          count++;
+          const div = document.createElement("div");
+          div.className = "search-result-card";
+          div.innerHTML = `<div class="search-result-path">📚 Subject</div><strong>${s.icon || "📚"} ${escapeHtml(s.name)}</strong>`;
+          div.onclick = () => setView("topics", { subjectId: s.id });
+          list.appendChild(div);
+        }
+      });
+
+      appState.topics.forEach((t) => {
+        if (t.name.toLowerCase().includes(q)) {
+          count++;
+          const s = appState.subjects.find((sub) => sub.id === t.subjectId);
+          const div = document.createElement("div");
+          div.className = "search-result-card";
+          div.innerHTML = `<div class="search-result-path">${s ? escapeHtml(s.name) : "Subject"} › 📂 Topic</div><strong>${t.icon || "📂"} ${escapeHtml(t.name)}</strong>`;
+          div.onclick = () => setView("subtopics", { subjectId: t.subjectId, topicId: t.id });
+          list.appendChild(div);
+        }
+      });
+
+      appState.subtopics.forEach((st) => {
+        const mcqText = (st.mcqs || []).map((m) => m.question + " " + m.options.join(" ")).join(" ");
+        if (`${st.title} ${st.rawText} ${mcqText}`.toLowerCase().includes(q)) {
+          count++;
+          const t = appState.topics.find((top) => top.id === st.topicId);
+          const s = t ? appState.subjects.find((sub) => sub.id === t.subjectId) : null;
+          const div = document.createElement("div");
+          div.className = "search-result-card";
+          div.innerHTML = `<div class="search-result-path">${s ? escapeHtml(s.name) : "Subject"} › ${t ? escapeHtml(t.name) : "Topic"}</div><div style="font-weight:800; margin-bottom:4px;">📝 ${escapeHtml(st.title)}</div><div style="font-size:0.82rem; color:var(--muted);">${escapeHtml((st.rawText || "").slice(0, 110))}...</div>`;
+          div.onclick = () => openSubtopicDirect(st.id);
+          list.appendChild(div);
+        }
+      });
+
+      document.getElementById("searchHeading").textContent = `🔍 "${query}" — ${count} परिणाम`;
+      if (count === 0) list.innerHTML = `<div class="panel" style="text-align:center; color:var(--muted);">कोई परिणाम नहीं मिला।</div>`;
+    }
+
+    function renderFavorites() {
+      const list = document.getElementById("favoritesList");
+      const favs = appState.subtopics.filter((s) => s.favorite);
+      if (!favs.length) {
+        list.innerHTML = `<div class="panel" style="color:var(--muted);">अभी कोई Subtopic Favorite नहीं किया गया है।</div>`;
+        return;
+      }
+      list.innerHTML = "";
+      favs.forEach((st) => {
+        const t = appState.topics.find((top) => top.id === st.topicId);
+        const s = t ? appState.subjects.find((sub) => sub.id === t.subjectId) : null;
+        const div = document.createElement("div");
+        div.className = "search-result-card";
+        div.innerHTML = `<div class="search-result-path">${s ? escapeHtml(s.name) : ""} › ${t ? escapeHtml(t.name) : ""}</div><strong>⭐ ${escapeHtml(st.title)}</strong>`;
+        div.onclick = () => openSubtopicDirect(st.id);
+        list.appendChild(div);
+      });
+    }
+
+    function openModal(mode, entity, targetId = null) {
+      modalContext = { mode, entity, targetId };
+      const titleEl = document.getElementById("modalTitle");
+      const nameInput = document.getElementById("modalNameInput");
+      const iconInput = document.getElementById("modalIconInput");
+
+      if (mode === "edit" && entity === "subject") {
+        const item = appState.subjects.find((s) => s.id === targetId);
+        titleEl.textContent = "Subject संपादित करें";
+        nameInput.value = item ? item.name : "";
+        iconInput.value = item ? item.icon || "" : "";
+      } else if (mode === "edit" && entity === "topic") {
+        const item = appState.topics.find((t) => t.id === targetId);
+        titleEl.textContent = "Topic संपादित करें";
+        nameInput.value = item ? item.name : "";
+        iconInput.value = item ? item.icon || "" : "";
+      } else {
+        titleEl.textContent = entity === "subject" ? "नया Subject जोड़ें" : "नया Topic जोड़ें";
+        nameInput.value = "";
+        iconInput.value = entity === "subject" ? "📘" : "📂";
+      }
+      document.getElementById("itemModal").classList.add("open");
+      setTimeout(() => nameInput.focus(), 60);
+    }
+
+    function closeModal() { document.getElementById("itemModal").classList.remove("open"); }
+
+    function saveModalEntity() {
+      const name = document.getElementById("modalNameInput").value.trim();
+      const icon = document.getElementById("modalIconInput").value.trim() || (modalContext.entity === "subject" ? "📚" : "📂");
+      if (!name) return showToast("कृपया नाम दर्ज करें!", true);
+
+      if (modalContext.mode === "add" && modalContext.entity === "subject") {
+        appState.subjects.push({ id: uid("sub"), name, icon });
+        saveAppState(); closeModal(); renderHome(); showToast("✅ नया Subject जुड़ गया!");
+      } else if (modalContext.mode === "edit" && modalContext.entity === "subject") {
+        const s = appState.subjects.find((x) => x.id === modalContext.targetId);
+        if (s) { s.name = name; s.icon = icon; }
+        saveAppState(); closeModal(); renderHome(); showToast("✅ Subject अपडेट हो गया!");
+      } else if (modalContext.mode === "add" && modalContext.entity === "topic") {
+        appState.topics.push({ id: uid("top"), subjectId: navState.subjectId, name, icon });
+        saveAppState(); closeModal(); renderTopics(); showToast("✅ नया Topic जुड़ गया!");
+      } else if (modalContext.mode === "edit" && modalContext.entity === "topic") {
+        const t = appState.topics.find((x) => x.id === modalContext.targetId);
+        if (t) { t.name = name; t.icon = icon; }
+        saveAppState(); closeModal(); renderTopics(); showToast("✅ Topic अपडेट हो गया!");
+      }
+    }
+
+    function deleteEntity(entity, id) {
+      if (!confirm("क्या आप वाकई इसे हटाना चाहते हैं?")) return;
+      if (entity === "subject") {
+        const topicIds = appState.topics.filter((t) => t.subjectId === id).map((t) => t.id);
+        appState.subtopics = appState.subtopics.filter((st) => !topicIds.includes(st.topicId));
+        appState.topics = appState.topics.filter((t) => t.subjectId !== id);
+        appState.subjects = appState.subjects.filter((s) => s.id !== id);
+        saveAppState(); renderHome();
+      } else if (entity === "topic") {
+        appState.subtopics = appState.subtopics.filter((st) => st.topicId !== id);
+        appState.topics = appState.topics.filter((t) => t.id !== id);
+        saveAppState(); renderTopics();
+      } else if (entity === "subtopic") {
+        appState.subtopics = appState.subtopics.filter((st) => st.id !== id);
+        saveAppState(); renderSubtopics();
+      }
+      showToast("🗑️ हटाया गया");
+    }
+
+    function openLightbox(src) {
+      document.getElementById("lightboxImg").src = src;
+      document.getElementById("imageLightbox").classList.add("open");
+    }
+
+    function escapeHtml(str) {
+      return String(str || "").replace(/&/g, "&amp;").replace(/</g, "&lt;").replace(/>/g, "&gt;").replace(/"/g, "&quot;");
+    }
+
+    document.addEventListener("DOMContentLoaded", async () => {
+      await loadAppState();
+      setView("home");
+
+      document.getElementById("themeToggleBtn").onclick = () => document.body.classList.toggle("light");
+      const searchInput = document.getElementById("globalSearchInput");
+      searchInput.addEventListener("input", (e) => runGlobalSearch(e.target.value));
+      document.getElementById("clearSearchBtn").onclick = () => { searchInput.value = ""; runGlobalSearch(""); };
+      document.getElementById("closeSearchViewBtn").onclick = () => { searchInput.value = ""; runGlobalSearch(""); };
+
+      document.getElementById("topAddSubjectBtn").onclick = () => openModal("add", "subject");
+      document.getElementById("topAddTopicBtn").onclick = () => openModal("add", "topic");
+      document.getElementById("topAddSubtopicBtn").onclick = () => createAndOpenSubtopic();
+      document.getElementById("openRandomTestHomeBtn").onclick = () => setView("randomtest");
+      document.getElementById("modalCancelBtn").onclick = closeModal;
+      document.getElementById("modalSaveBtn").onclick = saveModalEntity;
+
+      document.getElementById("saveTitleBtn").onclick = () => {
+        const st = appState.subtopics.find((s) => s.id === navState.subtopicId);
+        if (!st) return;
+        const val = document.getElementById("subtopicTitleInput").value.trim();
+        if (val) { st.title = val; saveAppState(); renderBreadcrumbs(); showToast("✅ Subtopic नाम सेव हो गया!"); }
+      };
+
+      document.getElementById("favSubtopicBtn").onclick = () => {
+        const st = appState.subtopics.find((s) => s.id === navState.subtopicId);
+        if (!st) return;
+        st.favorite = !st.favorite;
+        saveAppState();
+        renderWorkspace();
+      };
+
+      document.getElementById("rawContentInput").addEventListener("paste", () => {
+        setTimeout(() => processAndOrganizeSubtopic(true), 80);
+      });
+
+      document.getElementById("pasteClipboardBtn").onclick = async () => {
+        try {
+          const text = await navigator.clipboard.readText();
+          if (text) { document.getElementById("rawContentInput").value = text; processAndOrganizeSubtopic(true); }
+          else showToast("Clipboard खाली है।", true);
+        } catch (err) {
+          showToast("Box में दबाकर रखें और Paste चुनें।", true);
+        }
+      };
+
+      document.getElementById("organizeAndSaveBtn").onclick = () => processAndOrganizeSubtopic(false);
+      document.getElementById("savePlainBtn").onclick = () => {
+        const st = appState.subtopics.find((s) => s.id === navState.subtopicId);
+        if (!st) return;
+        st.rawText = document.getElementById("rawContentInput").value;
+        st.organizedText = st.rawText;
+        st.title = document.getElementById("subtopicTitleInput").value.trim() || st.title;
+        saveAppState(); renderWorkspace(); showToast("💾 Note सेव हो गया!");
+      };
+
+      document.getElementById("regenMcqBtn").onclick = () => {
+        const st = appState.subtopics.find((s) => s.id === navState.subtopicId);
+        if (!st || !st.rawText) return;
+        st.mcqs = generateMCQsFromText(st.rawText, st.title);
+        saveAppState(); renderMCQs(st); renderWorkspace(); showToast(`🔄 ${st.mcqs.length} नए अर्थपूर्ण MCQs तैयार!`);
+      };
+
+      document.getElementById("newRandomTestBtn").onclick = () => {
+        buildRandomTest(10);
+        showToast("🎲 नया रैंडम टेस्ट तैयार!");
+      };
+      document.getElementById("submitRandomTestBtn").onclick = submitRandomTest;
+
+      document.getElementById("ttsPlayBtn").onclick = playTTS;
+      document.getElementById("ttsPauseBtn").onclick = pauseTTS;
+      document.getElementById("ttsStopBtn").onclick = stopTTS;
+
+      document.getElementById("cameraInput").addEventListener("change", (e) => { handleImageFiles(e.target.files); e.target.value = ""; });
+      document.getElementById("galleryInput").addEventListener("change", (e) => { handleImageFiles(e.target.files); e.target.value = ""; });
+      document.getElementById("startRecordBtn").onclick = startAudioRecording;
+      document.getElementById("stopRecordBtn").onclick = stopAudioRecording;
+      document.getElementById("imageLightbox").onclick = () => document.getElementById("imageLightbox").classList.remove("open");
+
+      document.getElementById("backupBtn").onclick = () => document.getElementById("backupModal").classList.add("open");
+      document.getElementById("closeBackupModalBtn").onclick = () => document.getElementById("backupModal").classList.remove("open");
+      document.getElementById("exportDataBtn").onclick = () => {
+        const blob = new Blob([JSON.stringify(appState, null, 2)], { type: "application/json" });
+        const url = URL.createObjectURL(blob);
+        const a = document.createElement("a");
+        a.href = url;
+        a.download = "SmartGyanOrganizer-Backup.json";
+        a.click();
+        URL.revokeObjectURL(url);
+        showToast("⬇️ Backup फ़ाइल डाउनलोड हुई!");
+      };
+
+      document.getElementById("importDataInput").addEventListener("change", (e) => {
+        const file = e.target.files[0];
+        if (!file) return;
+        const reader = new FileReader();
+        reader.onload = async (ev) => {
+          try {
+            const parsed = JSON.parse(ev.target.result);
+            if (parsed && Array.isArray(parsed.subjects)) {
+              appState = parsed;
+              await saveAppState();
+              document.getElementById("backupModal").classList.remove("open");
+              setView("home");
+              showToast("✅ Backup सफलतापूर्वक रीस्टोर हुआ!");
+            } else {
+              showToast("गलत Backup फ़ाइल!", true);
+            }
+          } catch (err) {
+            showToast("Backup पढ़ने में त्रुटि!", true);
+          }
+        };
+        reader.readAsText(file);
+        e.target.value = "";
+      });
+
+      document.querySelectorAll(".nav-item").forEach((btn) => {
+        btn.onclick = () => {
+          const target = btn.getAttribute("data-nav");
+          if (target === "home") setView("home");
+          else if (target === "daily") {
+            const daily = getDailySubtopic();
+            if (daily) openSubtopicDirect(daily.id);
+            else setView("home");
+          } else if (target === "randomtest") setView("randomtest");
+          else if (target === "favorites") setView("favorites");
+          else if (target === "search") searchInput.focus();
+        };
+      });
+    });
+  </script>
+</body>
+</html>
