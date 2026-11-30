@@ -36,7 +36,7 @@ jobs:
           distribution: 'temurin'
           java-version: '17'
 
-      - name: 5. Install Capacitor & Native TTS Plugin
+      - name: 5. Install Capacitor & Generate Android Project
         run: |
           set -e
           rm -f package-lock.json
@@ -44,35 +44,110 @@ jobs:
           npx cap add android
           npx cap sync android
 
-      - name: 6. Configure Android Permissions & TTS Query Intent
+      - name: 6. Configure Android Permissions & Native Java TTS Bridge
         run: |
           set -e
-          MANIFEST="android/app/src/main/AndroidManifest.xml"
-          if [ -f "$MANIFEST" ]; then
-            python3 - <<'EOF'
+          cat <<'EOF' > apply_tts_bridge.py
           from pathlib import Path
-          p = Path("android/app/src/main/AndroidManifest.xml")
-          content = p.read_text(encoding="utf-8")
-          perms = "\n".join([
-              '    <uses-permission android:name="android.permission.CAMERA" />',
-              '    <uses-permission android:name="android.permission.RECORD_AUDIO" />',
-              '    <uses-permission android:name="android.permission.MODIFY_AUDIO_SETTINGS" />',
-              '    <uses-permission android:name="android.permission.READ_EXTERNAL_STORAGE" />',
-              '    <uses-permission android:name="android.permission.WRITE_EXTERNAL_STORAGE" />',
-              '    <uses-permission android:name="android.permission.READ_MEDIA_IMAGES" />',
-              '    <uses-permission android:name="android.permission.READ_MEDIA_AUDIO" />',
-              '    <queries>',
-              '        <intent>',
-              '            <action android:name="android.intent.action.TTS_SERVICE" />',
-              '        </intent>',
-              '    </queries>',
-              '    <application'
-          ])
-          if "android.intent.action.TTS_SERVICE" not in content:
-              content = content.replace("    <application", perms, 1)
-          p.write_text(content, encoding="utf-8")
+
+          manifest_path = Path("android/app/src/main/AndroidManifest.xml")
+          if manifest_path.exists():
+              m_text = manifest_path.read_text(encoding="utf-8")
+              if "android.intent.action.TTS_SERVICE" not in m_text:
+                  perm_lines = [
+                      '    <uses-permission android:name="android.permission.CAMERA" />',
+                      '    <uses-permission android:name="android.permission.RECORD_AUDIO" />',
+                      '    <uses-permission android:name="android.permission.MODIFY_AUDIO_SETTINGS" />',
+                      '    <uses-permission android:name="android.permission.READ_EXTERNAL_STORAGE" />',
+                      '    <uses-permission android:name="android.permission.WRITE_EXTERNAL_STORAGE" />',
+                      '    <uses-permission android:name="android.permission.READ_MEDIA_IMAGES" />',
+                      '    <uses-permission android:name="android.permission.READ_MEDIA_AUDIO" />',
+                      '    <queries>',
+                      '        <intent>',
+                      '            <action android:name="android.intent.action.TTS_SERVICE" />',
+                      '        </intent>',
+                      '    </queries>',
+                      '    <application'
+                  ]
+                  m_text = m_text.replace("    <application", "\n".join(perm_lines), 1)
+                  manifest_path.write_text(m_text, encoding="utf-8")
+
+          for jf in Path("android/app/src/main/java").rglob("MainActivity.java"):
+              lines = jf.read_text(encoding="utf-8").splitlines()
+              pkg_line = next((ln for ln in lines if ln.strip().startswith("package ")), "package com.smartgyan.organizer;")
+              java_body = [
+                  pkg_line,
+                  "",
+                  "import android.os.Bundle;",
+                  "import android.speech.tts.TextToSpeech;",
+                  "import android.webkit.JavascriptInterface;",
+                  "import com.getcapacitor.BridgeActivity;",
+                  "import java.util.Locale;",
+                  "",
+                  "public class MainActivity extends BridgeActivity {",
+                  "    private TextToSpeech ttsEngine;",
+                  "",
+                  "    @Override",
+                  "    public void onCreate(Bundle savedInstanceState) {",
+                  "        super.onCreate(savedInstanceState);",
+                  "        initNativeTts();",
+                  "        if (getBridge() != null && getBridge().getWebView() != null) {",
+                  '            getBridge().getWebView().addJavascriptInterface(new TtsJsBridge(), "AndroidTTS");',
+                  "        }",
+                  "    }",
+                  "",
+                  "    private void initNativeTts() {",
+                  "        if (ttsEngine != null) return;",
+                  "        ttsEngine = new TextToSpeech(this, status -> {",
+                  "            if (status == TextToSpeech.SUCCESS) {",
+                  '                ttsEngine.setLanguage(new Locale("hi", "IN"));',
+                  "            }",
+                  "        });",
+                  "    }",
+                  "",
+                  "    @Override",
+                  "    public void onDestroy() {",
+                  "        if (ttsEngine != null) {",
+                  "            ttsEngine.stop();",
+                  "            ttsEngine.shutdown();",
+                  "        }",
+                  "        super.onDestroy();",
+                  "    }",
+                  "",
+                  "    public class TtsJsBridge {",
+                  "        @JavascriptInterface",
+                  "        public void speak(String text, String langTag, float rate) {",
+                  "            if (text == null || text.trim().isEmpty()) return;",
+                  "            runOnUiThread(() -> {",
+                  "                initNativeTts();",
+                  "                if (ttsEngine != null) {",
+                  '                    Locale loc = (langTag != null && langTag.toLowerCase(Locale.ROOT).startsWith("en"))',
+                  '                        ? new Locale("en", "IN") : new Locale("hi", "IN");',
+                  "                    int res = ttsEngine.setLanguage(loc);",
+                  "                    if (res == TextToSpeech.LANG_MISSING_DATA || res == TextToSpeech.LANG_NOT_SUPPORTED) {",
+                  "                        ttsEngine.setLanguage(Locale.getDefault());",
+                  "                    }",
+                  "                    ttsEngine.setSpeechRate(rate > 0 ? rate : 1.0f);",
+                  '                    ttsEngine.speak(text, TextToSpeech.QUEUE_FLUSH, null, "smart_gyan_utt");',
+                  "                }",
+                  "            });",
+                  "        }",
+                  "",
+                  "        @JavascriptInterface",
+                  "        public void stop() {",
+                  "            runOnUiThread(() -> {",
+                  "                if (ttsEngine != null) {",
+                  "                    ttsEngine.stop();",
+                  "                }",
+                  "            });",
+                  "        }",
+                  "    }",
+                  "}"
+              ]
+              jf.write_text("\n".join(java_body) + "\n", encoding="utf-8")
           EOF
-          fi
+          python3 apply_tts_bridge.py
+          rm -f apply_tts_bridge.py
 
       - name: 7. Build Debug APK with Gradle
         run: |
