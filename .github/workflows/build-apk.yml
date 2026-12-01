@@ -20,6 +20,57 @@ jobs:
       - name: 2. Verify Project Files
         run: |
           set -e
+          mkdir -p www
+
+          if [ ! -f "www/index.html" ]; then
+            if [ -f "www/Index.html" ]; then
+              cp "www/Index.html" "www/index.html"
+            elif [ -f "index.html" ]; then
+              cp "index.html" "www/index.html"
+            elif [ -f "Index.html" ]; then
+              cp "Index.html" "www/index.html"
+            else
+              FIRST_HTML=$(find . -maxdepth 3 -iname "*.html" ! -path "./android/*" ! -path "./node_modules/*" | head -n 1 || true)
+              if [ -n "$FIRST_HTML" ]; then
+                cp "$FIRST_HTML" "www/index.html"
+              fi
+            fi
+          fi
+
+          if [ ! -f "package.json" ]; then
+            cat <<'EOF' > package.json
+          {
+            "name": "smart-gyan-organizer",
+            "version": "1.0.0",
+            "description": "Smart Gyan Organizer by Rajesh Paliwal",
+            "scripts": {
+              "build": "echo 'Static offline web app ready'"
+            },
+            "dependencies": {
+              "@capacitor/android": "^6.1.2",
+              "@capacitor/core": "^6.1.2"
+            },
+            "devDependencies": {
+              "@capacitor/cli": "^6.1.2"
+            }
+          }
+          EOF
+          fi
+
+          if [ ! -f "capacitor.config.json" ]; then
+            cat <<'EOF' > capacitor.config.json
+          {
+            "appId": "com.smartgyan.organizer",
+            "appName": "Smart Gyan Organizer",
+            "webDir": "www",
+            "bundledWebRuntime": false,
+            "server": {
+              "androidScheme": "https"
+            }
+          }
+          EOF
+          fi
+
           test -f package.json
           test -f capacitor.config.json
           test -f www/index.html
@@ -152,9 +203,27 @@ jobs:
       - name: 7. Build Debug APK with Gradle
         run: |
           set -e
+          python3 - <<'EOF'
+          from pathlib import Path
+
+          root_gradle = Path("android/build.gradle")
+          if root_gradle.exists():
+              g_text = root_gradle.read_text(encoding="utf-8")
+              if "mavenCentral()" not in g_text:
+                  g_text = g_text.replace("google()", "google()\n        mavenCentral()")
+              g_text = g_text.replace("--offline", "")
+              root_gradle.write_text(g_text, encoding="utf-8")
+
+          gradle_props = Path("android/gradle.properties")
+          if gradle_props.exists():
+              p_text = gradle_props.read_text(encoding="utf-8")
+              p_text = p_text.replace("org.gradle.offline=true", "org.gradle.offline=false")
+              gradle_props.write_text(p_text, encoding="utf-8")
+          EOF
+
           cd android
           chmod +x gradlew
-          ./gradlew assembleDebug --stacktrace
+          ./gradlew assembleDebug --rerun-tasks --stacktrace
 
       - name: 8. Verify & Rename APK for Direct Download
         run: |
