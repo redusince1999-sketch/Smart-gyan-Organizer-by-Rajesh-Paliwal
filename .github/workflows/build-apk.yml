@@ -21,56 +21,9 @@ jobs:
         run: |
           set -e
           mkdir -p www
-
-          if [ ! -f "www/index.html" ]; then
-            if [ -f "www/Index.html" ]; then
-              cp "www/Index.html" "www/index.html"
-            elif [ -f "index.html" ]; then
-              cp "index.html" "www/index.html"
-            elif [ -f "Index.html" ]; then
-              cp "Index.html" "www/index.html"
-            else
-              FIRST_HTML=$(find . -maxdepth 3 -iname "*.html" ! -path "./android/*" ! -path "./node_modules/*" | head -n 1 || true)
-              if [ -n "$FIRST_HTML" ]; then
-                cp "$FIRST_HTML" "www/index.html"
-              fi
-            fi
+          if [ ! -f "www/index.html" ] && [ -f "index.html" ]; then
+            cp "index.html" "www/index.html"
           fi
-
-          if [ ! -f "package.json" ]; then
-            cat <<'EOF' > package.json
-          {
-            "name": "smart-gyan-organizer",
-            "version": "1.0.0",
-            "description": "Smart Gyan Organizer by Rajesh Paliwal",
-            "scripts": {
-              "build": "echo 'Static offline web app ready'"
-            },
-            "dependencies": {
-              "@capacitor/android": "^6.1.2",
-              "@capacitor/core": "^6.1.2"
-            },
-            "devDependencies": {
-              "@capacitor/cli": "^6.1.2"
-            }
-          }
-          EOF
-          fi
-
-          if [ ! -f "capacitor.config.json" ]; then
-            cat <<'EOF' > capacitor.config.json
-          {
-            "appId": "com.smartgyan.organizer",
-            "appName": "Smart Gyan Organizer",
-            "webDir": "www",
-            "bundledWebRuntime": false,
-            "server": {
-              "androidScheme": "https"
-            }
-          }
-          EOF
-          fi
-
           test -f package.json
           test -f capacitor.config.json
           test -f www/index.html
@@ -239,3 +192,4 @@ jobs:
           tag_name: v1.0.${{ github.run_number }}
           name: Smart Gyan Organizer v1.0.${{ github.run_number }}
           files: SmartGyanOrganizer.apk
+          
