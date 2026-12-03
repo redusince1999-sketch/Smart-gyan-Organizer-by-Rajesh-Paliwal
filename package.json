@@ -1,7 +1,7 @@
 {
-  "name": "smart-gyan-organizer",
+  "name": "smart-gyan-political-science",
   "version": "1.0.0",
-  "description": "Smart Gyan Organizer by Rajesh Paliwal - Offline Subject, Topic, Subtopic, Meaningful Auto-MCQ & Native Android TTS Vault",
+  "description": "Smart gyan Political Science - Offline Subject, Topic, Subtopic, AI OCR, HI/EN Toggle & MCQ Vault",
   "scripts": {
     "build": "echo 'Static offline web app ready'"
   },
