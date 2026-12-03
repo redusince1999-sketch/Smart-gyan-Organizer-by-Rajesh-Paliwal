@@ -34,10 +34,16 @@ jobs:
           java-version: "17"
 
       - name: 5. Setup Android SDK & Install Valid Packages
-        uses: android-actions/setup-android@v3
+        run: |
+          set -e
+          SDK_ROOT="${ANDROID_HOME:-${ANDROID_SDK_ROOT:-/usr/local/lib/android/sdk}}"
+          mkdir -p "$SDK_ROOT"
+          yes | sdkmanager --sdk_root="$SDK_ROOT" --licenses > /dev/null 2>&1 || true
+          sdkmanager --sdk_root="$SDK_ROOT" "platform-tools" "platforms;android-34" "build-tools;34.0.0"
 
       - name: 6. Install Dependencies & Sync Capacitor
         run: |
+          set -e
           if [ ! -f package.json ]; then
             cat <<'EOF' > package.json
           {
