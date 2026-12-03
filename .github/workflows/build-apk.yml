@@ -36,18 +36,18 @@ jobs:
           distribution: temurin
           java-version: "17"
 
-      - name: 5. Setup Android SDK
-        uses: android-actions/setup-android@v3
-        with:
-          packages: "platform-tools;platforms;android-35;build-tools;35.0.0"
-          accept-android-sdk-licenses: true
-
-      - name: 6. Accept Any Remaining SDK Licenses Non-Interactively
+      - name: 5. Setup Android SDK & Install Valid Packages
         run: |
           set -e
+          export ANDROID_HOME="${ANDROID_HOME:-/usr/local/lib/android/sdk}"
+          export ANDROID_SDK_ROOT="$ANDROID_HOME"
+          export PATH="$ANDROID_HOME/cmdline-tools/latest/bin:$ANDROID_HOME/cmdline-tools/tools/bin:$ANDROID_HOME/platform-tools:$PATH"
+
+          yes | sdkmanager --licenses >/dev/null 2>&1 || true
+          sdkmanager --install "platform-tools" "platforms;android-34" "build-tools;34.0.0"
           yes | sdkmanager --licenses >/dev/null 2>&1 || true
 
-      - name: 7. Install Dependencies & Sync Capacitor
+      - name: 6. Install Dependencies & Sync Capacitor
         run: |
           set -e
           rm -f package-lock.json
@@ -55,14 +55,14 @@ jobs:
           npx cap add android || true
           npx cap sync android
 
-      - name: 8. Build Debug APK
+      - name: 7. Build Debug APK
         run: |
           set -e
           cd android
           chmod +x gradlew
           ./gradlew assembleDebug --stacktrace
 
-      - name: 9. Publish APK to GitHub Releases
+      - name: 8. Publish APK to GitHub Releases
         uses: softprops/action-gh-release@v2
         with:
           tag_name: v1.0.${{ github.run_number }}
