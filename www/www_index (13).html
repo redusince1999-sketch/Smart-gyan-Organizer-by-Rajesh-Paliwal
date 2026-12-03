@@ -1,0 +1,417 @@
+<!DOCTYPE html>
+<html lang="hi">
+<head>
+  <meta charset="UTF-8" />
+  <meta name="viewport" content="width=device-width, initial-scale=1.0, maximum-scale=1.0, user-scalable=no" />
+  <title>Smart gyan Political Science</title>
+  <style>
+    :root {
+      --bg: #0f172a;
+      --surface: #1e293b;
+      --surface-2: #273549;
+      --border: #334155;
+      --text: #f8fafc;
+      --muted: #94a3b8;
+      --primary: #3b82f6;
+      --accent: #10b981;
+      --danger: #ef4444;
+      --warning: #f59e0b;
+      --radius: 16px;
+    }
+    * { box-sizing: border-box; }
+    body {
+      margin: 0;
+      font-family: -apple-system, BlinkMacSystemFont, "Segoe UI", Roboto, "Noto Sans Devanagari", sans-serif;
+      background: var(--bg);
+      color: var(--text);
+      padding-bottom: 48px;
+    }
+    header {
+      background: linear-gradient(135deg, #1d4ed8 0%, #0f172a 100%);
+      color: #fff;
+      padding: 14px 16px;
+      position: sticky;
+      top: 0;
+      z-index: 20;
+    }
+    header h1 { margin: 0; font-size: 1.05rem; font-weight: 800; }
+    .container { max-width: 720px; margin: 0 auto; padding: 14px; }
+    .panel {
+      background: var(--surface);
+      border: 1px solid var(--border);
+      border-radius: var(--radius);
+      padding: 14px;
+      margin-bottom: 14px;
+    }
+    .panel-title { font-size: 0.96rem; font-weight: 800; margin-bottom: 10px; }
+    .textarea-field, .select-field {
+      width: 100%;
+      background: var(--bg);
+      color: var(--text);
+      border: 1px solid var(--border);
+      border-radius: 12px;
+      padding: 10px 12px;
+      font-size: 0.94rem;
+      font-family: inherit;
+    }
+    .textarea-field { min-height: 135px; line-height: 1.55; }
+    .btn {
+      border: none;
+      border-radius: 10px;
+      padding: 9px 13px;
+      font-size: 0.86rem;
+      font-weight: 700;
+      cursor: pointer;
+      display: inline-flex;
+      align-items: center;
+      gap: 5px;
+    }
+    .btn-primary { background: var(--primary); color: #fff; }
+    .btn-accent { background: var(--accent); color: #fff; }
+    .btn-warning { background: var(--warning); color: #0f172a; }
+    .btn-danger { background: var(--danger); color: #fff; }
+    .btn-sm { padding: 7px 11px; font-size: 0.8rem; }
+    .tts-bar {
+      display: flex;
+      flex-wrap: wrap;
+      align-items: center;
+      gap: 8px;
+      background: rgba(59, 130, 246, 0.12);
+      border: 1px solid rgba(59, 130, 246, 0.35);
+      padding: 10px 12px;
+      border-radius: 12px;
+      margin-bottom: 10px;
+    }
+    .status-box {
+      font-size: 0.82rem;
+      color: var(--muted);
+      background: var(--bg);
+      border: 1px solid var(--border);
+      border-radius: 10px;
+      padding: 9px 11px;
+      line-height: 1.45;
+    }
+    .toast {
+      position: fixed;
+      bottom: 20px;
+      left: 50%;
+      transform: translateX(-50%);
+      background: #10b981;
+      color: #fff;
+      padding: 10px 16px;
+      border-radius: 999px;
+      font-size: 0.85rem;
+      font-weight: 700;
+      z-index: 99;
+      display: none;
+      max-width: 92vw;
+      text-align: center;
+    }
+  </style>
+</head>
+<body>
+  <header>
+    <h1>Smart gyan Political Science</h1>
+  </header>
+
+  <main class="container">
+    <div class="panel">
+      <div class="panel-title">✍️ Study Content</div>
+      <textarea id="rawContentInput" class="textarea-field">संसदीय शासन प्रणाली में राष्ट्रपति नाममात्र का कार्यपालक और प्रधानमंत्री वास्तविक कार्यपालक होता है।</textarea>
+    </div>
+
+    <div class="panel">
+      <div class="panel-title">🔊 TTS Voice Reader (Hindi &amp; English)</div>
+      <div class="tts-bar">
+        <button type="button" class="btn btn-primary btn-sm" id="ttsPlayBtn">🔊 सुनें (Read Aloud)</button>
+        <button type="button" class="btn btn-warning btn-sm" id="ttsPauseBtn">⏸ Pause</button>
+        <button type="button" class="btn btn-danger btn-sm" id="ttsStopBtn">⏹ Stop</button>
+        <select id="ttsRateSelect" class="select-field" style="width:auto; padding:6px 8px; font-size:0.8rem;">
+          <option value="0.85">0.85x</option>
+          <option value="1" selected>1.0x Normal</option>
+          <option value="1.2">1.2x Fast</option>
+        </select>
+      </div>
+      <div id="ttsEngineStatus" class="status-box">🔊 Media Volume चालू रखें। सुनें बटन दबाने पर आवाज़ चलेगी।</div>
+    </div>
+  </main>
+
+  <div id="toastBox" class="toast"></div>
+
+  <script>
+    let isReading = false;
+    let isPaused = false;
+    let speechQueue = [];
+    let speechIdx = 0;
+    let fallbackTimer = null;
+    let activeAudio = null;
+
+    function showToast(msg, isError = false) {
+      const box = document.getElementById("toastBox");
+      box.textContent = msg;
+      box.style.background = isError ? "#ef4444" : "#10b981";
+      box.style.display = "block";
+      clearTimeout(box._t);
+      box._t = setTimeout(() => { box.style.display = "none"; }, 3200);
+    }
+
+    function setTtsStatus(msg) {
+      const el = document.getElementById("ttsEngineStatus");
+      if (el) el.textContent = msg;
+    }
+
+    function detectLanguage(text) {
+      const hi = (String(text || "").match(/[ऀ-ॿ]/g) || []).length;
+      const en = (String(text || "").match(/[A-Za-z]/g) || []).length;
+      return hi >= en ? "hi-IN" : "en-IN";
+    }
+
+    function splitIntoChunks(text, maxLen = 170) {
+      const clean = String(text || "").replace(/\s+/g, " ").trim();
+      if (!clean) return [];
+      const parts = clean.split(/(?<=[।.?!
+])\s+/);
+      const out = [];
+      for (const part of parts) {
+        const p = part.trim();
+        if (!p) continue;
+        if (p.length <= maxLen) {
+          out.push(p);
+        } else {
+          let buf = "";
+          for (const w of p.split(" ")) {
+            if ((buf + " " + w).trim().length > maxLen) {
+              if (buf.trim()) out.push(buf.trim());
+              buf = w;
+            } else {
+              buf = (buf + " " + w).trim();
+            }
+          }
+          if (buf.trim()) out.push(buf.trim());
+        }
+      }
+      return out.length ? out : [clean.slice(0, maxLen)];
+    }
+
+    function clearTtsTimersAndAudio() {
+      clearTimeout(fallbackTimer);
+      fallbackTimer = null;
+      if (activeAudio) {
+        try {
+          activeAudio.onended = null;
+          activeAudio.onerror = null;
+          activeAudio.pause();
+          activeAudio.src = "";
+        } catch (e) {}
+        activeAudio = null;
+      }
+    }
+
+    function hasRealNativeTtsBridge() {
+      const b = window.AndroidTTS;
+      return !!(b && typeof b.speak === "function");
+    }
+
+    function playViaWebAudioOrAudioStream(chunkText, lang, rate, onDone) {
+      clearTtsTimersAndAudio();
+      const tl = lang.startsWith("hi") ? "hi" : "en";
+      const url = `https://translate.google.com/translate_tts?ie=UTF-8&client=tw-ob&tl=${encodeURIComponent(tl)}&q=${encodeURIComponent(chunkText)}`;
+
+      let finished = false;
+      const completeStep = () => {
+        if (finished) return;
+        finished = true;
+        clearTimeout(fallbackTimer);
+        if (isReading && !isPaused && typeof onDone === "function") {
+          onDone();
+        }
+      };
+
+      try {
+        const aud = new Audio();
+        aud.preload = "auto";
+        aud.playbackRate = rate || 1.0;
+        activeAudio = aud;
+
+        aud.onended = completeStep;
+        aud.onerror = () => {
+          if (finished) return;
+          finished = true;
+          clearTimeout(fallbackTimer);
+          isReading = false;
+          setTtsStatus("⚠️ इस WebView में TTS ऑडियो इंजन उपलब्ध नहीं है। Phone Settings → Text-to-speech output में Google TTS voice जांचें।");
+          showToast("TTS आवाज़ नहीं चल सकी; Phone TTS Settings या Media Volume चेक करें।", true);
+        };
+
+        aud.src = url;
+        const playPromise = aud.play();
+        if (playPromise && typeof playPromise.catch === "function") {
+          playPromise.catch(() => {
+            if (finished) return;
+            finished = true;
+            clearTimeout(fallbackTimer);
+            isReading = false;
+            setTtsStatus("⚠️ WebView ने ऑडियो प्ले ब्लॉक किया या इंटरनेट/TTS इंजन नहीं मिला। Media Volume और TTS Settings चेक करें।");
+            showToast("TTS ऑडियो प्ले नहीं हो सका; Media Volume व TTS चेक करें।", true);
+          });
+        }
+      } catch (e) {
+        isReading = false;
+        setTtsStatus("⚠️ TTS शुरू नहीं हो सका। Phone Settings में Text-to-speech output चेक करें।");
+      }
+    }
+
+    function speakChunkAtIndex(lang, rate) {
+      if (!isReading || isPaused) return;
+      if (speechIdx >= speechQueue.length) {
+        isReading = false;
+        setTtsStatus("✅ पढ़ना पूरा हुआ।");
+        return;
+      }
+
+      const chunk = speechQueue[speechIdx];
+      setTtsStatus(`🔊 ${lang === "hi-IN" ? "हिन्दी" : "English"} (${speechIdx + 1}/${speechQueue.length}): "${chunk}"`);
+
+      if ("speechSynthesis" in window && typeof SpeechSynthesisUtterance !== "undefined") {
+        try {
+          window.speechSynthesis.cancel();
+          const utt = new SpeechSynthesisUtterance(chunk);
+          utt.lang = lang;
+          utt.rate = rate;
+
+          const voices = window.speechSynthesis.getVoices() || [];
+          const prefix = lang.slice(0, 2).toLowerCase();
+          const matched =
+            voices.find((v) => v.lang && v.lang.toLowerCase().startsWith(lang.toLowerCase())) ||
+            voices.find((v) => v.lang && v.lang.toLowerCase().startsWith(prefix));
+          if (matched) utt.voice = matched;
+
+          let started = false;
+          let progressed = false;
+
+          const advance = () => {
+            if (progressed) return;
+            progressed = true;
+            clearTimeout(fallbackTimer);
+            speechIdx++;
+            speakChunkAtIndex(lang, rate);
+          };
+
+          utt.onstart = () => {
+            started = true;
+            clearTimeout(fallbackTimer);
+          };
+          utt.onend = advance;
+          utt.onerror = () => {
+            if (!started) {
+              playViaWebAudioOrAudioStream(chunk, lang, rate, advance);
+            } else {
+              advance();
+            }
+          };
+
+          window.speechSynthesis.speak(utt);
+
+          // Android WebView often leaves speechSynthesis silent without firing onstart/onerror
+          fallbackTimer = setTimeout(() => {
+            if (!started && isReading && !isPaused) {
+              playViaWebAudioOrAudioStream(chunk, lang, rate, advance);
+            }
+          }, 950);
+          return;
+        } catch (err) {}
+      }
+
+      playViaWebAudioOrAudioStream(chunk, lang, rate, () => {
+        speechIdx++;
+        speakChunkAtIndex(lang, rate);
+      });
+    }
+
+    function playTTS() {
+      const text = (document.getElementById("rawContentInput").value || "").trim();
+      if (!text) {
+        showToast("पढ़ने के लिए कोई कंटेंट नहीं है।", true);
+        return;
+      }
+
+      const lang = detectLanguage(text);
+      const rate = parseFloat(document.getElementById("ttsRateSelect").value || "1");
+
+      if (isPaused) {
+        isPaused = false;
+        isReading = true;
+        if (activeAudio && activeAudio.paused) {
+          activeAudio.play().catch(() => {});
+          showToast("▶ Resume...");
+          return;
+        }
+        if ("speechSynthesis" in window && window.speechSynthesis.paused) {
+          window.speechSynthesis.resume();
+          showToast("▶ Resume...");
+          return;
+        }
+      }
+
+      if (hasRealNativeTtsBridge()) {
+        try {
+          window.AndroidTTS.speak(text, lang, rate);
+          isReading = true;
+          showToast(lang === "hi-IN" ? "🔊 हिन्दी TTS चालू..." : "🔊 English TTS चालू...");
+          setTtsStatus("🔊 Native Android TTS चल रहा है...");
+          return;
+        } catch (e) {}
+      }
+
+      clearTtsTimersAndAudio();
+      speechQueue = splitIntoChunks(text, 170);
+      speechIdx = 0;
+      isReading = true;
+      isPaused = false;
+      showToast(lang === "hi-IN" ? "🔊 हिन्दी TTS चालू..." : "🔊 English TTS चालू...");
+      speakChunkAtIndex(lang, rate);
+    }
+
+    function pauseTTS() {
+      if (!isReading) return;
+      isPaused = true;
+      clearTimeout(fallbackTimer);
+      if (activeAudio && !activeAudio.paused) {
+        activeAudio.pause();
+      }
+      if ("speechSynthesis" in window && window.speechSynthesis.speaking) {
+        try { window.speechSynthesis.pause(); } catch (e) {}
+      }
+      setTtsStatus("⏸ TTS Pause किया गया।");
+      showToast("⏸ Paused");
+    }
+
+    function stopTTS() {
+      isReading = false;
+      isPaused = false;
+      speechQueue = [];
+      speechIdx = 0;
+      clearTtsTimersAndAudio();
+      if (hasRealNativeTtsBridge() && typeof window.AndroidTTS.stop === "function") {
+        try { window.AndroidTTS.stop(); } catch (e) {}
+      }
+      if ("speechSynthesis" in window) {
+        try { window.speechSynthesis.cancel(); } catch (e) {}
+      }
+      setTtsStatus("⏹ TTS Stop किया गया।");
+    }
+
+    document.addEventListener("DOMContentLoaded", () => {
+      if ("speechSynthesis" in window && typeof window.speechSynthesis.getVoices === "function") {
+        window.speechSynthesis.getVoices();
+        window.speechSynthesis.onvoiceschanged = () => {
+          window.speechSynthesis.getVoices();
+        };
+      }
+      document.getElementById("ttsPlayBtn").onclick = playTTS;
+      document.getElementById("ttsPauseBtn").onclick = pauseTTS;
+      document.getElementById("ttsStopBtn").onclick = stopTTS;
+    });
+  </script>
+</body>
+</html>
