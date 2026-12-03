@@ -2,8 +2,13 @@ name: Build Android APK
 
 on:
   push:
-    branches: [ "main", "master" ]
+    branches:
+      - main
+      - master
   workflow_dispatch:
+
+permissions:
+  contents: write
 
 jobs:
   build-android-apk:
@@ -13,8 +18,9 @@ jobs:
       - name: 1. Checkout Repository
         uses: actions/checkout@v4
 
-      - name: 2. Ensure www/index.html Exists
+      - name: 2. Ensure Web Assets Exist
         run: |
+          set -e
           mkdir -p www
           if [ ! -f www/index.html ] && [ -f index.html ]; then
             cp index.html www/index.html
@@ -22,58 +28,40 @@ jobs:
             echo "<h1>Smart gyan Political Science</h1>" > www/index.html
           fi
 
-      - name: 3. Setup Node.js
+      - name: 3. Setup Node.js & Java 17
         uses: actions/setup-node@v4
         with:
           node-version: "20"
 
-      - name: 4. Setup Java 17
+      - name: 4. Setup Temurin JDK 17
         uses: actions/setup-java@v4
         with:
           distribution: "temurin"
           java-version: "17"
 
-      - name: 5. Setup Android SDK & Install Valid Packages
+      - name: 5. Configure Preinstalled Android SDK
         run: |
           set -e
-          SDK_ROOT="${ANDROID_HOME:-${ANDROID_SDK_ROOT:-/usr/local/lib/android/sdk}}"
-          mkdir -p "$SDK_ROOT"
-          echo "ANDROID_HOME=$SDK_ROOT" >> "$GITHUB_ENV"
-          echo "ANDROID_SDK_ROOT=$SDK_ROOT" >> "$GITHUB_ENV"
-          echo "$SDK_ROOT/platform-tools:$SDK_ROOT/emulator" >> "$GITHUB_PATH"
+          SDK_DIR="${ANDROID_HOME:-${ANDROID_SDK_ROOT:-/usr/local/lib/android/sdk}}"
+          mkdir -p "$SDK_DIR" "$HOME/.android"
+          touch "$HOME/.android/repositories.cfg"
+          echo "ANDROID_HOME=$SDK_DIR" >> "$GITHUB_ENV"
+          echo "ANDROID_SDK_ROOT=$SDK_DIR" >> "$GITHUB_ENV"
+          echo "sdk.dir=$SDK_DIR" > local.properties
+          echo "sdk.dir=$SDK_DIR" > android/local.properties 2>/dev/null || true
 
-          SDKMANAGER_BIN=""
-          for candidate in \
-            "$SDK_ROOT/cmdline-tools/latest/bin/sdkmanager" \
-            "$SDK_ROOT/cmdline-tools/16.0/bin/sdkmanager" \
-            "$SDK_ROOT/cmdline-tools/12.0/bin/sdkmanager" \
-            "$SDK_ROOT/cmdline-tools/11.0/bin/sdkmanager" \
-            "$SDK_ROOT/tools/bin/sdkmanager"; do
-            if [ -x "$candidate" ]; then
-              SDKMANAGER_BIN="$candidate"
-              break
-            fi
-          done
-
-          if [ -z "$SDKMANAGER_BIN" ]; then
-            FOUND_BIN=$(find "$SDK_ROOT" -name "sdkmanager" -type f -executable 2>/dev/null | head -n 1 || true)
-            if [ -n "$FOUND_BIN" ]; then
-              SDKMANAGER_BIN="$FOUND_BIN"
-            fi
-          fi
-
-          if [ -n "$SDKMANAGER_BIN" ]; then
-            echo "Using sdkmanager: $SDKMANAGER_BIN"
-            (yes || true) | "$SDKMANAGER_BIN" --sdk_root="$SDK_ROOT" --licenses > /dev/null 2>&1 || true
-            "$SDKMANAGER_BIN" --sdk_root="$SDK_ROOT" "platform-tools" "platforms;android-34" "build-tools;34.0.0" || true
-          else
-            echo "sdkmanager binary not present; using preinstalled Android SDK at $SDK_ROOT"
-          fi
-
-      - name: 6. Install Dependencies & Sync Capacitor
+      - name: 6. Prepare Android Project
         run: |
           set -e
           mkdir -p android/app/src/main/java/com/smartgyan/politicalscience android/app/src/main/assets
+
+          if [ -f package.json ] && { [ -f capacitor.config.json ] || [ -f capacitor.config.ts ]; }; then
+            npm install --no-audit --no-fund || true
+            if [ ! -d android/app ]; then
+              npx cap add android || true
+            fi
+            npx cap sync android || true
+          fi
 
           if [ ! -f android/settings.gradle ] && [ ! -f android/settings.gradle.kts ]; then
             cat <<'EOF' > android/settings.gradle
@@ -446,7 +434,7 @@ jobs:
                           try (FileOutputStream fos = new FileOutputStream(outFile)) {
                               fos.write(content.getBytes(StandardCharsets.UTF_8));
                           }
-                          return outFile.getAbsolutePath();
+          return outFile.getAbsolutePath();
                       } catch (Exception e) {
                           return "";
                       }
@@ -478,32 +466,52 @@ jobs:
             cp index.html android/app/src/main/assets/index.html
           fi
 
-          if [ -f package.json ] && [ -f capacitor.config.json ]; then
-            npm install --no-audit --no-fund || true
-            npx cap sync android || true
-          fi
-
       - name: 7. Build Debug APK
         run: |
           set -e
-          cd android
-          if [ ! -f gradlew ]; then
-            gradle wrapper --gradle-version 8.7 --distribution-type bin
+          BUILD_ROOT="."
+          if [ -f "android/settings.gradle" ] || [ -f "android/settings.gradle.kts" ]; then
+            BUILD_ROOT="android"
           fi
-          chmod +x gradlew
-          ./gradlew assembleDebug --stacktrace
 
-      - name: 8. Publish APK to GitHub Releases
-        if: success()
-        env:
-          GH_TOKEN: ${{ secrets.GITHUB_TOKEN }}
+          if [ "$BUILD_ROOT" = "android" ]; then
+            if [ -f "android/gradlew" ]; then
+              chmod +x android/gradlew
+              (cd android && ./gradlew assembleDebug --stacktrace)
+            else
+              gradle -p android assembleDebug --stacktrace
+            fi
+          else
+            if [ -f "./gradlew" ]; then
+              chmod +x ./gradlew
+              ./gradlew :app:assembleDebug --stacktrace
+            else
+              gradle :app:assembleDebug --stacktrace
+            fi
+          fi
+
+      - name: 8. Stage APK & Publish Release
         run: |
-          APK_PATH=$(find . -name "app-debug.apk" -type f | head -n 1)
-          if [ -z "$APK_PATH" ]; then
-            APK_PATH=$(find . -name "*.apk" -type f | head -n 1)
+          set -e
+          APK_SRC=$(find . -name "app-debug.apk" -type f | head -n 1 || true)
+          if [ -z "$APK_SRC" ]; then
+            echo "app-debug.apk not produced; build did not complete."
+            exit 1
           fi
-          echo "Found APK: $APK_PATH"
-          if [ -n "$APK_PATH" ]; then
-            mkdir -p release-assets
-            cp "$APK_PATH" "release-assets/Smart-gyan-Political-Science-debug.apk"
-          fi
+          cp "$APK_SRC" SmartGyanOrganizer.apk
+          ls -lh SmartGyanOrganizer.apk
+
+      - name: 9. Upload Debug APK Artifact
+        uses: actions/upload-artifact@v4
+        with:
+          name: SmartGyanOrganizer-APK
+          path: SmartGyanOrganizer.apk
+          retention-days: 14
+
+      - name: 10. Publish APK to GitHub Releases
+        if: github.event_name == 'push'
+        uses: softprops/action-gh-release@v2
+        with:
+          tag_name: v1.0.${{ github.run_number }}
+          name: Smart Gyan v1.0.${{ github.run_number }}
+          files: SmartGyanOrganizer.apk
