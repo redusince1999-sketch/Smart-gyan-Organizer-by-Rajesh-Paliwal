@@ -38,8 +38,37 @@ jobs:
           set -e
           SDK_ROOT="${ANDROID_HOME:-${ANDROID_SDK_ROOT:-/usr/local/lib/android/sdk}}"
           mkdir -p "$SDK_ROOT"
-          yes | sdkmanager --sdk_root="$SDK_ROOT" --licenses > /dev/null 2>&1 || true
-          sdkmanager --sdk_root="$SDK_ROOT" "platform-tools" "platforms;android-34" "build-tools;34.0.0"
+          echo "ANDROID_HOME=$SDK_ROOT" >> "$GITHUB_ENV"
+          echo "ANDROID_SDK_ROOT=$SDK_ROOT" >> "$GITHUB_ENV"
+          echo "$SDK_ROOT/platform-tools:$SDK_ROOT/emulator" >> "$GITHUB_PATH"
+
+          SDKMANAGER_BIN=""
+          for candidate in \
+            "$SDK_ROOT/cmdline-tools/latest/bin/sdkmanager" \
+            "$SDK_ROOT/cmdline-tools/16.0/bin/sdkmanager" \
+            "$SDK_ROOT/cmdline-tools/12.0/bin/sdkmanager" \
+            "$SDK_ROOT/cmdline-tools/11.0/bin/sdkmanager" \
+            "$SDK_ROOT/tools/bin/sdkmanager"; do
+            if [ -x "$candidate" ]; then
+              SDKMANAGER_BIN="$candidate"
+              break
+            fi
+          done
+
+          if [ -z "$SDKMANAGER_BIN" ]; then
+            FOUND_BIN=$(find "$SDK_ROOT" -name "sdkmanager" -type f -executable 2>/dev/null | head -n 1 || true)
+            if [ -n "$FOUND_BIN" ]; then
+              SDKMANAGER_BIN="$FOUND_BIN"
+            fi
+          fi
+
+          if [ -n "$SDKMANAGER_BIN" ]; then
+            echo "Using sdkmanager: $SDKMANAGER_BIN"
+            (yes || true) | "$SDKMANAGER_BIN" --sdk_root="$SDK_ROOT" --licenses > /dev/null 2>&1 || true
+            "$SDKMANAGER_BIN" --sdk_root="$SDK_ROOT" "platform-tools" "platforms;android-34" "build-tools;34.0.0" || true
+          else
+            echo "sdkmanager binary not present; using preinstalled Android SDK at $SDK_ROOT"
+          fi
 
       - name: 6. Install Dependencies & Sync Capacitor
         run: |
