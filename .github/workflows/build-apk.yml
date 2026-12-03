@@ -1,13 +1,9 @@
-name: Build APK
+name: Build Android APK
 
 on:
   push:
-    branches:
-      - main
+    branches: [ "main", "master" ]
   workflow_dispatch:
-
-permissions:
-  contents: write
 
 jobs:
   build-android-apk:
@@ -19,10 +15,11 @@ jobs:
 
       - name: 2. Ensure www/index.html Exists
         run: |
-          set -e
           mkdir -p www
-          if [ ! -f "www/index.html" ] && [ -f "index.html" ]; then
-            cp "index.html" "www/index.html"
+          if [ ! -f www/index.html ] && [ -f index.html ]; then
+            cp index.html www/index.html
+          elif [ ! -f www/index.html ]; then
+            echo "<h1>Smart gyan Political Science</h1>" > www/index.html
           fi
 
       - name: 3. Setup Node.js
@@ -33,38 +30,93 @@ jobs:
       - name: 4. Setup Java 17
         uses: actions/setup-java@v4
         with:
-          distribution: temurin
+          distribution: "temurin"
           java-version: "17"
 
       - name: 5. Setup Android SDK & Install Valid Packages
-        run: |
-          set -e
-          export ANDROID_HOME="${ANDROID_HOME:-/usr/local/lib/android/sdk}"
-          export ANDROID_SDK_ROOT="$ANDROID_HOME"
-          export PATH="$ANDROID_HOME/cmdline-tools/latest/bin:$ANDROID_HOME/cmdline-tools/tools/bin:$ANDROID_HOME/platform-tools:$PATH"
-
-          yes | sdkmanager --licenses >/dev/null 2>&1 || true
-          sdkmanager --install "platform-tools" "platforms;android-34" "build-tools;34.0.0"
-          yes | sdkmanager --licenses >/dev/null 2>&1 || true
+        uses: android-actions/setup-android@v3
 
       - name: 6. Install Dependencies & Sync Capacitor
         run: |
-          set -e
-          rm -f package-lock.json
+          if [ ! -f package.json ]; then
+            cat <<'EOF' > package.json
+          {
+            "name": "smart-gyan-political-science",
+            "version": "1.0.0",
+            "private": true,
+            "dependencies": {
+              "@capacitor/core": "^6.0.0",
+              "@capacitor/android": "^6.0.0"
+            },
+            "devDependencies": {
+              "@capacitor/cli": "^6.0.0"
+            }
+          }
+          EOF
+          fi
+
+          if [ ! -f capacitor.config.json ] && [ ! -f capacitor.config.ts ]; then
+            cat <<'EOF' > capacitor.config.json
+          {
+            "appId": "com.smartgyan.politicalscience",
+            "appName": "Smart gyan Political Science",
+            "webDir": "www",
+            "server": {
+              "androidScheme": "https"
+            }
+          }
+          EOF
+          fi
+
           npm install --no-audit --no-fund
-          npx cap add android || true
+
+          if [ ! -d android ]; then
+            npx cap add android
+          fi
+
           npx cap sync android
 
       - name: 7. Build Debug APK
         run: |
           set -e
-          cd android
-          chmod +x gradlew
-          ./gradlew assembleDebug --stacktrace
+          TARGET_DIR=""
+          if [ -d "android" ] && [ -f "android/gradlew" ]; then
+            TARGET_DIR="android"
+          elif [ -f "gradlew" ]; then
+            TARGET_DIR="."
+          elif [ -d "android" ]; then
+            TARGET_DIR="android"
+          fi
+
+          if [ -z "$TARGET_DIR" ]; then
+            echo "No Android project directory found."
+            exit 1
+          fi
+
+          cd "$TARGET_DIR"
+          if [ ! -f "gradlew" ]; then
+            gradle wrapper --gradle-version 8.7 --distribution-type bin || true
+          fi
+
+          if [ -f "gradlew" ]; then
+            chmod +x gradlew
+            ./gradlew assembleDebug --stacktrace
+          else
+            gradle assembleDebug --stacktrace
+          fi
 
       - name: 8. Publish APK to GitHub Releases
-        uses: softprops/action-gh-release@v2
-        with:
-          tag_name: v1.0.${{ github.run_number }}
-          name: Smart gyan Political Science v1.0.${{ github.run_number }}
-          files: android/app/build/outputs/apk/debug/app-debug.apk
+        if: success()
+        env:
+          GH_TOKEN: ${{ secrets.GITHUB_TOKEN }}
+        run: |
+          APK_PATH=$(find . -name "app-debug.apk" -type f | head -n 1)
+          if [ -z "$APK_PATH" ]; then
+            APK_PATH=$(find . -name "*.apk" -type f | head -n 1)
+          fi
+          echo "Found APK: $APK_PATH"
+          if [ -n "$APK_PATH" ]; then
+            mkdir -p release-assets
+            cp "$APK_PATH" "release-assets/Smart-gyan-Political-Science-debug.apk"
+          fi
+          
