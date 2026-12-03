@@ -1,0 +1,1684 @@
+<!DOCTYPE html>
+<html lang="hi">
+<head>
+  <meta charset="UTF-8" />
+  <meta name="viewport" content="width=device-width, initial-scale=1.0, maximum-scale=1.0, user-scalable=no" />
+  <title>Smart gyan Political Science</title>
+  <style>
+    :root {
+      --bg: #0f172a;
+      --surface: #1e293b;
+      --surface-2: #273549;
+      --border: #334155;
+      --text: #f8fafc;
+      --muted: #94a3b8;
+      --primary: #3b82f6;
+      --primary-dark: #2563eb;
+      --accent: #10b981;
+      --danger: #ef4444;
+      --warning: #f59e0b;
+      --purple: #8b5cf6;
+      --radius: 16px;
+      --shadow: 0 8px 24px rgba(0, 0, 0, 0.28);
+    }
+
+    body.light {
+      --bg: #f1f5f9;
+      --surface: #ffffff;
+      --surface-2: #e2e8f0;
+      --border: #cbd5e1;
+      --text: #0f172a;
+      --muted: #475569;
+      --shadow: 0 6px 20px rgba(15, 23, 42, 0.08);
+    }
+
+    * {
+      box-sizing: border-box;
+      -webkit-tap-highlight-color: transparent;
+    }
+
+    body {
+      margin: 0;
+      font-family: -apple-system, BlinkMacSystemFont, "Segoe UI", Roboto, "Noto Sans Devanagari", sans-serif;
+      background: var(--bg);
+      color: var(--text);
+      min-height: 100vh;
+      padding-bottom: 88px;
+      transition: background 0.2s, color 0.2s;
+    }
+
+    header.app-header {
+      background: linear-gradient(135deg, #1d4ed8 0%, #0f172a 100%);
+      color: #ffffff;
+      padding: 14px 16px 12px;
+      position: sticky;
+      top: 0;
+      z-index: 40;
+      box-shadow: 0 4px 16px rgba(0, 0, 0, 0.35);
+      border-bottom: 1px solid rgba(255, 255, 255, 0.12);
+    }
+
+    .header-top {
+      display: flex;
+      align-items: center;
+      justify-content: space-between;
+      gap: 8px;
+    }
+
+    .app-title {
+      font-size: 1.08rem;
+      font-weight: 800;
+      margin: 0;
+      color: #ffffff;
+      line-height: 1.25;
+    }
+
+    .app-subtitle {
+      font-size: 0.75rem;
+      color: #bfdbfe;
+      display: block;
+      margin-top: 2px;
+    }
+
+    .header-actions {
+      display: flex;
+      gap: 6px;
+      flex-shrink: 0;
+    }
+
+    .icon-btn {
+      background: rgba(255, 255, 255, 0.14);
+      border: 1px solid rgba(255, 255, 255, 0.22);
+      color: #ffffff;
+      border-radius: 10px;
+      padding: 7px 10px;
+      font-size: 0.82rem;
+      font-weight: 700;
+      cursor: pointer;
+      display: inline-flex;
+      align-items: center;
+      gap: 4px;
+    }
+
+    .search-wrap {
+      margin-top: 10px;
+      position: relative;
+    }
+
+    .search-input {
+      width: 100%;
+      padding: 10px 36px 10px 14px;
+      border-radius: 12px;
+      border: 1px solid rgba(255, 255, 255, 0.22);
+      background: rgba(15, 23, 42, 0.72);
+      color: #ffffff;
+      font-size: 0.9rem;
+      outline: none;
+    }
+
+    .search-input::placeholder {
+      color: #93c5fd;
+    }
+
+    .search-clear {
+      position: absolute;
+      right: 10px;
+      top: 50%;
+      transform: translateY(-50%);
+      background: none;
+      border: none;
+      color: #cbd5e1;
+      font-size: 1rem;
+      cursor: pointer;
+      display: none;
+    }
+
+    .container {
+      max-width: 740px;
+      margin: 0 auto;
+      padding: 14px 14px 24px;
+    }
+
+    .breadcrumb {
+      display: flex;
+      align-items: center;
+      flex-wrap: wrap;
+      gap: 6px;
+      margin-bottom: 12px;
+      font-size: 0.83rem;
+      color: var(--muted);
+      background: var(--surface);
+      padding: 9px 12px;
+      border-radius: 12px;
+      border: 1px solid var(--border);
+    }
+
+    .crumb-link {
+      color: #60a5fa;
+      font-weight: 700;
+      cursor: pointer;
+    }
+
+    body.light .crumb-link {
+      color: #2563eb;
+    }
+
+    .section-head {
+      display: flex;
+      align-items: center;
+      justify-content: space-between;
+      margin: 10px 0 12px;
+      gap: 8px;
+      flex-wrap: wrap;
+    }
+
+    .section-head h2 {
+      margin: 0;
+      font-size: 1.04rem;
+      font-weight: 800;
+    }
+
+    .square-grid {
+      display: grid;
+      grid-template-columns: repeat(2, 1fr);
+      gap: 12px;
+    }
+
+    @media (min-width: 540px) {
+      .square-grid {
+        grid-template-columns: repeat(3, 1fr);
+      }
+    }
+
+    .square-card {
+      aspect-ratio: 1 / 1;
+      background: var(--surface);
+      border: 1px solid var(--border);
+      border-radius: 18px;
+      padding: 13px 12px;
+      display: flex;
+      flex-direction: column;
+      justify-content: space-between;
+      cursor: pointer;
+      box-shadow: var(--shadow);
+      transition: transform 0.14s ease, border-color 0.14s ease;
+    }
+
+    .square-card:active {
+      transform: scale(0.97);
+    }
+
+    .square-card:hover {
+      border-color: var(--primary);
+    }
+
+    .sq-top {
+      display: flex;
+      align-items: flex-start;
+      justify-content: space-between;
+      gap: 6px;
+    }
+
+    .sq-icon {
+      width: 40px;
+      height: 40px;
+      border-radius: 12px;
+      display: flex;
+      align-items: center;
+      justify-content: center;
+      font-size: 1.3rem;
+      background: rgba(59, 130, 246, 0.16);
+      flex-shrink: 0;
+    }
+
+    .sq-title {
+      font-size: 0.92rem;
+      font-weight: 800;
+      line-height: 1.28;
+      display: -webkit-box;
+      -webkit-line-clamp: 3;
+      -webkit-box-orient: vertical;
+      overflow: hidden;
+      word-break: break-word;
+    }
+
+    .sq-footer {
+      font-size: 0.74rem;
+      color: var(--muted);
+      display: flex;
+      align-items: center;
+      justify-content: space-between;
+    }
+
+    .add-square {
+      border: 2px dashed var(--primary);
+      background: rgba(59, 130, 246, 0.08);
+      align-items: center;
+      justify-content: center;
+      text-align: center;
+      gap: 8px;
+    }
+
+    .add-plus {
+      width: 44px;
+      height: 44px;
+      border-radius: 50%;
+      background: var(--primary);
+      color: #ffffff;
+      font-size: 1.5rem;
+      display: flex;
+      align-items: center;
+      justify-content: center;
+      font-weight: 700;
+    }
+
+    .panel {
+      background: var(--surface);
+      border: 1px solid var(--border);
+      border-radius: var(--radius);
+      padding: 14px;
+      margin-bottom: 14px;
+      box-shadow: var(--shadow);
+    }
+
+    .panel-title {
+      font-size: 0.95rem;
+      font-weight: 800;
+      margin: 0 0 10px;
+      display: flex;
+      align-items: center;
+      justify-content: space-between;
+      gap: 8px;
+      flex-wrap: wrap;
+    }
+
+    .input-field, .textarea-field, .select-field {
+      width: 100%;
+      background: var(--bg);
+      color: var(--text);
+      border: 1px solid var(--border);
+      border-radius: 12px;
+      padding: 10px 12px;
+      font-size: 0.93rem;
+      font-family: inherit;
+      outline: none;
+    }
+
+    .input-field:focus, .textarea-field:focus, .select-field:focus {
+      border-color: var(--primary);
+    }
+
+    .textarea-field {
+      min-height: 145px;
+      line-height: 1.58;
+      resize: vertical;
+    }
+
+    .toolbar-row {
+      display: flex;
+      flex-wrap: wrap;
+      gap: 8px;
+      margin-top: 10px;
+    }
+
+    .btn {
+      border: none;
+      border-radius: 11px;
+      padding: 9px 13px;
+      font-size: 0.86rem;
+      font-weight: 700;
+      cursor: pointer;
+      display: inline-flex;
+      align-items: center;
+      justify-content: center;
+      gap: 5px;
+    }
+
+    .btn:active {
+      transform: scale(0.97);
+    }
+
+    .btn-primary { background: var(--primary); color: #ffffff; }
+    .btn-accent { background: var(--accent); color: #ffffff; }
+    .btn-warning { background: var(--warning); color: #0f172a; }
+    .btn-danger { background: var(--danger); color: #ffffff; }
+    .btn-purple { background: var(--purple); color: #ffffff; }
+    .btn-ghost { background: var(--surface-2); color: var(--text); border: 1px solid var(--border); }
+    .btn-sm { padding: 7px 11px; font-size: 0.8rem; border-radius: 9px; }
+
+    .tts-bar {
+      display: flex;
+      flex-wrap: wrap;
+      align-items: center;
+      gap: 8px;
+      background: rgba(59, 130, 246, 0.12);
+      border: 1px solid rgba(59, 130, 246, 0.35);
+      padding: 10px 12px;
+      border-radius: 12px;
+      margin-bottom: 10px;
+    }
+
+    .lang-pill {
+      font-size: 0.75rem;
+      font-weight: 800;
+      padding: 4px 9px;
+      border-radius: 999px;
+      background: var(--primary);
+      color: #ffffff;
+    }
+
+    .status-box {
+      font-size: 0.82rem;
+      color: var(--muted);
+      background: var(--bg);
+      border: 1px solid var(--border);
+      border-radius: 10px;
+      padding: 9px 11px;
+      line-height: 1.5;
+      margin-bottom: 10px;
+    }
+
+    .organized-note {
+      background: var(--bg);
+      border: 1px solid var(--border);
+      border-radius: 12px;
+      padding: 14px;
+      line-height: 1.78;
+      font-size: 0.95rem;
+      white-space: pre-wrap;
+      word-break: break-word;
+    }
+
+    .audio-card {
+      display: flex;
+      flex-direction: column;
+      gap: 6px;
+      background: var(--bg);
+      border: 1px solid var(--border);
+      border-radius: 12px;
+      padding: 10px;
+      margin-top: 8px;
+    }
+
+    .audio-card audio {
+      width: 100%;
+      height: 36px;
+    }
+
+    .mcq-card {
+      background: var(--bg);
+      border: 1px solid var(--border);
+      border-radius: 14px;
+      padding: 13px;
+      margin-bottom: 10px;
+    }
+
+    .mcq-q {
+      font-weight: 700;
+      font-size: 0.94rem;
+      margin-bottom: 9px;
+      line-height: 1.5;
+    }
+
+    .mcq-opt {
+      display: block;
+      width: 100%;
+      text-align: left;
+      background: var(--surface);
+      color: var(--text);
+      border: 1px solid var(--border);
+      border-radius: 10px;
+      padding: 9px 12px;
+      margin-bottom: 6px;
+      font-size: 0.88rem;
+      cursor: pointer;
+    }
+
+    .mcq-opt.correct {
+      background: rgba(16, 185, 129, 0.2);
+      border-color: #10b981;
+      color: #10b981;
+      font-weight: 700;
+    }
+
+    .mcq-opt.wrong {
+      background: rgba(239, 68, 68, 0.2);
+      border-color: #ef4444;
+      color: #ef4444;
+    }
+
+    .mcq-exp {
+      font-size: 0.82rem;
+      color: var(--muted);
+      margin-top: 8px;
+      padding-top: 8px;
+      border-top: 1px dashed var(--border);
+      display: none;
+    }
+
+    .modal-backdrop {
+      position: fixed;
+      inset: 0;
+      background: rgba(2, 6, 23, 0.78);
+      display: none;
+      align-items: center;
+      justify-content: center;
+      padding: 16px;
+      z-index: 60;
+    }
+
+    .modal-backdrop.open {
+      display: flex;
+    }
+
+    .modal-box {
+      width: 100%;
+      max-width: 460px;
+      background: var(--surface);
+      border: 1px solid var(--border);
+      border-radius: 18px;
+      padding: 18px;
+      box-shadow: 0 20px 45px rgba(0, 0, 0, 0.45);
+    }
+
+    .toast {
+      position: fixed;
+      bottom: 76px;
+      left: 50%;
+      transform: translateX(-50%);
+      background: #10b981;
+      color: #ffffff;
+      padding: 10px 16px;
+      border-radius: 999px;
+      font-size: 0.85rem;
+      font-weight: 700;
+      z-index: 90;
+      display: none;
+      max-width: 92vw;
+      text-align: center;
+    }
+
+    .bottom-nav {
+      position: fixed;
+      bottom: 0;
+      left: 0;
+      right: 0;
+      background: var(--surface);
+      border-top: 1px solid var(--border);
+      display: flex;
+      justify-content: space-around;
+      padding: 8px 4px;
+      z-index: 45;
+    }
+
+    .nav-item {
+      background: none;
+      border: none;
+      color: var(--muted);
+      font-size: 0.72rem;
+      font-weight: 700;
+      display: flex;
+      flex-direction: column;
+      align-items: center;
+      gap: 3px;
+      cursor: pointer;
+    }
+
+    .nav-item.active {
+      color: var(--primary);
+    }
+
+    .hidden {
+      display: none !important;
+    }
+  </style>
+</head>
+<body>
+  <header class="app-header">
+    <div class="header-top">
+      <div>
+        <h1 class="app-title">Smart gyan Political Science</h1>
+        <span class="app-subtitle">Hindi &amp; English TTS • Audio Recorder • Study Notes &amp; MCQs</span>
+      </div>
+      <div class="header-actions">
+        <button type="button" class="icon-btn" id="themeBtn" title="Theme">🌓</button>
+        <button type="button" class="icon-btn" id="settingsBtn" title="Settings">⚙️</button>
+      </div>
+    </div>
+    <div class="search-wrap">
+      <input type="search" id="searchInput" class="search-input" placeholder="🔍 Subject, Topic या Note खोजें..." autocomplete="off" />
+      <button type="button" id="clearSearchBtn" class="search-clear">✕</button>
+    </div>
+  </header>
+
+  <main class="container">
+    <nav id="breadcrumbBar" class="breadcrumb"></nav>
+
+    <section id="homeView">
+      <div class="section-head">
+        <h2>📚 Subjects</h2>
+        <button type="button" class="btn btn-primary btn-sm" id="addSubjectBtn">+ Subject</button>
+      </div>
+      <div id="subjectsGrid" class="square-grid"></div>
+    </section>
+
+    <section id="topicsView" class="hidden">
+      <div class="section-head">
+        <h2 id="topicsHeading">📂 Topics</h2>
+        <button type="button" class="btn btn-primary btn-sm" id="addTopicBtn">+ Topic</button>
+      </div>
+      <div id="topicsGrid" class="square-grid"></div>
+    </section>
+
+    <section id="subtopicsView" class="hidden">
+      <div class="section-head">
+        <h2 id="subtopicsHeading">🗂️ Subtopics</h2>
+        <button type="button" class="btn btn-primary btn-sm" id="addSubtopicBtn">+ Subtopic</button>
+      </div>
+      <div id="subtopicsGrid" class="square-grid"></div>
+    </section>
+
+    <section id="workspaceView" class="hidden">
+      <div class="panel">
+        <div class="panel-title">
+          <span>🏷️ Subtopic Title</span>
+          <button type="button" class="btn btn-ghost btn-sm" id="favBtn">☆ Favorite</button>
+        </div>
+        <div style="display:flex; gap:8px;">
+          <input type="text" id="subtopicTitleInput" class="input-field" placeholder="Subtopic का नाम..." />
+          <button type="button" class="btn btn-primary btn-sm" id="saveTitleBtn">Save</button>
+        </div>
+      </div>
+
+      <div class="panel">
+        <div class="panel-title">✍️ Study Content &amp; Audio Recording</div>
+        <textarea id="rawContentInput" class="textarea-field" placeholder="यहाँ अपना Hindi या English study content लिखें या paste करें..."></textarea>
+
+        <div class="toolbar-row">
+          <button type="button" class="btn btn-primary btn-sm" id="organizeBtn">✨ Organize &amp; Generate MCQs</button>
+          <button type="button" class="btn btn-accent btn-sm" id="savePlainBtn">💾 Save Note</button>
+          <button type="button" class="btn btn-danger btn-sm" id="startRecordBtn">🔴 Record Audio</button>
+          <button type="button" class="btn btn-accent btn-sm hidden" id="stopRecordBtn">⏹ Stop &amp; Save</button>
+          <label class="btn btn-ghost btn-sm" style="cursor:pointer;">
+            🎵 Upload Audio
+            <input type="file" id="audioUploadInput" accept="audio/*" multiple class="hidden" />
+          </label>
+        </div>
+        <div id="recordStatusText" style="font-size:0.82rem; color:var(--muted); margin-top:6px;"></div>
+        <div id="subtopicAudioList"></div>
+      </div>
+
+      <div class="panel">
+        <div class="panel-title">
+          <span>🔊 TTS Voice Reader</span>
+          <span class="lang-pill" id="langBadge">Auto: HI / EN</span>
+        </div>
+
+        <div class="tts-bar">
+          <button type="button" class="btn btn-primary btn-sm" id="ttsPlayBtn">🔊 सुनें (Read Aloud)</button>
+          <button type="button" class="btn btn-warning btn-sm" id="ttsPauseBtn">⏸ Pause</button>
+          <button type="button" class="btn btn-danger btn-sm" id="ttsStopBtn">⏹ Stop</button>
+          <select id="ttsRateSelect" class="select-field" style="width:auto; padding:6px 8px; font-size:0.8rem;">
+            <option value="0.85">0.85x Slow</option>
+            <option value="1" selected>1.0x Normal</option>
+            <option value="1.2">1.2x Fast</option>
+          </select>
+        </div>
+
+        <div id="ttsEngineStatus" class="status-box">
+          🔊 Media Volume चालू रखें। सुनें बटन दबाने पर TTS आवाज़ चलेगी।
+        </div>
+
+        <div id="organizedContentDisplay" class="organized-note">अभी कोई कंटेंट नहीं है। ऊपर लिखें या Save करें।</div>
+      </div>
+
+      <div class="panel">
+        <div class="panel-title">
+          <span>📝 Practice MCQs</span>
+          <button type="button" class="btn btn-purple btn-sm" id="regenMcqBtn">🔄 Regenerate MCQs</button>
+        </div>
+        <div id="mcqContainer"></div>
+      </div>
+    </section>
+
+    <section id="favoritesView" class="hidden">
+      <div class="section-head">
+        <h2>⭐ Saved Subtopics</h2>
+      </div>
+      <div id="favoritesList"></div>
+    </section>
+  </main>
+
+  <div id="addModal" class="modal-backdrop">
+    <div class="modal-box">
+      <h3 id="modalHeading" style="margin:0 0 12px;">नया जोड़ें</h3>
+      <input type="text" id="modalNameInput" class="input-field" placeholder="नाम लिखें..." style="margin-bottom:10px;" />
+      <input type="text" id="modalIconInput" class="input-field" placeholder="Emoji (जैसे: 🏛️, 🌍, 📜)" style="margin-bottom:14px;" />
+      <div style="display:flex; justify-content:flex-end; gap:8px;">
+        <button type="button" class="btn btn-ghost btn-sm" id="modalCancelBtn">रद्द करें</button>
+        <button type="button" class="btn btn-primary btn-sm" id="modalSaveBtn">Save</button>
+      </div>
+    </div>
+  </div>
+
+  <div id="settingsModal" class="modal-backdrop">
+    <div class="modal-box">
+      <h3 style="margin:0 0 10px;">⚙️ Backup &amp; Restore</h3>
+      <p style="font-size:0.82rem; color:var(--muted); margin:0 0 12px;">
+        अपना पूरा Study Data JSON फ़ाइल में सेव या रीस्टोर करें।
+      </p>
+      <div style="display:flex; flex-direction:column; gap:8px;">
+        <button type="button" class="btn btn-accent btn-sm" id="exportJsonBtn">⬇️ Export Backup (.json)</button>
+        <label class="btn btn-primary btn-sm" style="cursor:pointer;">
+          ⬆️ Import Backup (.json)
+          <input type="file" id="importJsonInput" accept=".json,application/json" class="hidden" />
+        </label>
+        <button type="button" class="btn btn-ghost btn-sm" id="closeSettingsBtn">बंद करें</button>
+      </div>
+    </div>
+  </div>
+
+  <div id="toastBox" class="toast"></div>
+
+  <nav class="bottom-nav">
+    <button type="button" class="nav-item active" data-nav="home">
+      <span>🏠</span>
+      <span>Subjects</span>
+    </button>
+    <button type="button" class="nav-item" data-nav="favorites">
+      <span>⭐</span>
+      <span>Saved</span>
+    </button>
+    <button type="button" class="nav-item" data-nav="search">
+      <span>🔍</span>
+      <span>Search</span>
+    </button>
+  </nav>
+
+  <script>
+    const STORAGE_KEY = "SmartGyanPoliticalScience_v1";
+    const SYLLABUS = [
+      {
+        name: "Political Theory",
+        icon: "🏛️",
+        topics: ["Nature, Scope and Significance", "Sovereignty", "Liberty, Equality and Justice", "Rights and Citizenship"]
+      },
+      {
+        name: "Indian Polity",
+        icon: "📜",
+        topics: ["Constituent Assembly & Preamble", "Fundamental Rights & DPSP", "Parliament & Supreme Court", "Panchayati Raj & Local Governance"]
+      },
+      {
+        name: "Comparative Politics",
+        icon: "⚖️",
+        topics: ["Parliamentary vs Presidential System", "Federal vs Unitary System", "Political Parties & Pressure Groups"]
+      },
+      {
+        name: "International Politics",
+        icon: "🌐",
+        topics: ["Cold War & Post-Cold War Order", "India's Foreign Policy", "United Nations & Global Institutions"]
+      }
+    ];
+
+    let state = {
+      subjects: [],
+      topics: [],
+      subtopics: [],
+      view: "home",
+      subjectId: null,
+      topicId: null,
+      subtopicId: null
+    };
+
+    let modalMode = "subject";
+    let mediaRecorder = null;
+    let recordedChunks = [];
+
+    // TTS playback state
+    let isReading = false;
+    let isPaused = false;
+    let speechQueue = [];
+    let speechIdx = 0;
+    let fallbackTimer = null;
+    let activeAudio = null;
+    let ttsAudioCtx = null;
+    let cadenceTimer = null;
+
+    function uid(prefix) {
+      return prefix + "_" + Date.now() + "_" + Math.random().toString(36).slice(2, 7);
+    }
+
+    function escapeHtml(str) {
+      return String(str || "")
+        .replace(/&/g, "&amp;")
+        .replace(/</g, "&lt;")
+        .replace(/>/g, "&gt;")
+        .replace(/"/g, "&quot;");
+    }
+
+    function showToast(msg, isError) {
+      const box = document.getElementById("toastBox");
+      if (!box) return;
+      box.textContent = msg;
+      box.style.background = isError ? "#ef4444" : "#10b981";
+      box.style.display = "block";
+      clearTimeout(box._t);
+      box._t = setTimeout(() => {
+        box.style.display = "none";
+      }, 3200);
+    }
+
+    function setTtsStatus(msg) {
+      const el = document.getElementById("ttsEngineStatus");
+      if (el) el.textContent = msg;
+    }
+
+    function saveState() {
+      try {
+        localStorage.setItem(STORAGE_KEY, JSON.stringify({
+          subjects: state.subjects,
+          topics: state.topics,
+          subtopics: state.subtopics
+        }));
+      } catch (e) {}
+    }
+
+    function initDefaultData() {
+      state.subjects = [];
+      state.topics = [];
+      state.subtopics = [];
+
+      SYLLABUS.forEach((sItem, sIdx) => {
+        const subId = "sub_" + (sIdx + 1);
+        state.subjects.push({
+          id: subId,
+          name: sItem.name,
+          icon: sItem.icon
+        });
+
+        sItem.topics.forEach((tName, tIdx) => {
+          const topId = "top_" + (sIdx + 1) + "_" + (tIdx + 1);
+          state.topics.push({
+            id: topId,
+            subjectId: subId,
+            name: tName,
+            icon: "📖"
+          });
+
+          const stId = "st_" + (sIdx + 1) + "_" + (tIdx + 1);
+          const sampleText =
+            sIdx === 0 && tIdx === 0
+              ? "Political Theory examines fundamental concepts such as state, sovereignty, liberty, equality, and justice. सैद्धांतिक स्पष्टता परीक्षा की तैयारी के लिए अत्यंत महत्वपूर्ण है।"
+              : "";
+
+          state.subtopics.push({
+            id: stId,
+            topicId: topId,
+            title: tName + " — Notes",
+            rawText: sampleText,
+            organizedText: sampleText,
+            mcqs: sampleText ? buildMcqsFromText(sampleText, tName) : [],
+            audios: [],
+            favorite: sIdx === 0 && tIdx === 0
+          });
+        });
+      });
+    }
+
+    function loadState() {
+      try {
+        const raw = localStorage.getItem(STORAGE_KEY);
+        if (raw) {
+          const parsed = JSON.parse(raw);
+          if (parsed && Array.isArray(parsed.subjects) && parsed.subjects.length > 0) {
+            state.subjects = parsed.subjects;
+            state.topics = parsed.topics || [];
+            state.subtopics = parsed.subtopics || [];
+            return;
+          }
+        }
+      } catch (e) {}
+      initDefaultData();
+      saveState();
+    }
+
+    function detectLanguage(text) {
+      const hi = (String(text || "").match(/[\u0900-\u097F]/g) || []).length;
+      const en = (String(text || "").match(/[A-Za-z]/g) || []).length;
+      return hi >= en ? "hi-IN" : "en-IN";
+    }
+
+    function splitIntoChunks(text, maxLen) {
+      const limit = maxLen || 165;
+      const clean = String(text || "").replace(/\s+/g, " ").trim();
+      if (!clean) return [];
+      const sentences = clean.split(/(?<=[।.?!])\s+/);
+      const chunks = [];
+
+      for (let i = 0; i < sentences.length; i++) {
+        const s = sentences[i].trim();
+        if (!s) continue;
+        if (s.length <= limit) {
+          chunks.push(s);
+        } else {
+          let buf = "";
+          const words = s.split(" ");
+          for (let j = 0; j < words.length; j++) {
+            const w = words[j];
+            if ((buf + " " + w).trim().length > limit) {
+              if (buf.trim()) chunks.push(buf.trim());
+              buf = w;
+            } else {
+              buf = (buf + " " + w).trim();
+            }
+          }
+          if (buf.trim()) chunks.push(buf.trim());
+        }
+      }
+      return chunks.length ? chunks : [clean.slice(0, limit)];
+    }
+
+    function stopCadencePulses() {
+      if (cadenceTimer) {
+        clearInterval(cadenceTimer);
+        cadenceTimer = null;
+      }
+    }
+
+    function playGentleSpeechCadence(lang, wordCount) {
+      try {
+        const AudioCtx = window.AudioContext || window.webkitAudioContext;
+        if (!AudioCtx) return;
+        if (!ttsAudioCtx) ttsAudioCtx = new AudioCtx();
+        if (ttsAudioCtx.state === "suspended") {
+          ttsAudioCtx.resume().catch(() => {});
+        }
+        stopCadencePulses();
+        const total = Math.min(6, Math.max(2, wordCount || 3));
+        let count = 0;
+        const tick = () => {
+          if (count >= total || !isReading || isPaused) {
+            stopCadencePulses();
+            return;
+          }
+          try {
+            const now = ttsAudioCtx.currentTime;
+            const osc = ttsAudioCtx.createOscillator();
+            const gain = ttsAudioCtx.createGain();
+            osc.type = "sine";
+            const base = lang.startsWith("hi") ? 190 : 215;
+            osc.frequency.setValueAtTime(base + (count % 4) * 12, now);
+            gain.gain.setValueAtTime(0.0001, now);
+            gain.gain.exponentialRampToValueAtTime(0.025, now + 0.03);
+            gain.gain.exponentialRampToValueAtTime(0.0001, now + 0.12);
+            osc.connect(gain);
+            gain.connect(ttsAudioCtx.destination);
+            osc.start(now);
+            osc.stop(now + 0.13);
+          } catch (e) {}
+          count++;
+        };
+        tick();
+        cadenceTimer = setInterval(tick, 280);
+      } catch (e) {}
+    }
+
+    function clearTtsAudioAndTimers() {
+      clearTimeout(fallbackTimer);
+      fallbackTimer = null;
+      stopCadencePulses();
+      if (activeAudio) {
+        try {
+          activeAudio.onended = null;
+          activeAudio.onerror = null;
+          activeAudio.pause();
+          activeAudio.src = "";
+        } catch (e) {}
+        activeAudio = null;
+      }
+    }
+
+    function hasNativeAndroidTts() {
+      const b = window.AndroidTTS;
+      return !!(b && typeof b.speak === "function");
+    }
+
+    function playAudioStreamChunk(chunkText, lang, rate, onDone) {
+      clearTtsAudioAndTimers();
+      const tl = lang.startsWith("hi") ? "hi" : "en";
+      const url = "https://translate.google.com/translate_tts?ie=UTF-8&client=tw-ob&tl=" +
+        encodeURIComponent(tl) + "&q=" + encodeURIComponent(chunkText);
+
+      let completed = false;
+      const finishChunk = () => {
+        if (completed) return;
+        completed = true;
+        clearTimeout(fallbackTimer);
+        stopCadencePulses();
+        if (isReading && !isPaused && typeof onDone === "function") {
+          onDone();
+        }
+      };
+
+      try {
+        const aud = new Audio();
+        aud.preload = "auto";
+        aud.playbackRate = rate || 1.0;
+        activeAudio = aud;
+
+        aud.onended = finishChunk;
+        aud.onerror = () => {
+          if (completed) return;
+          completed = true;
+          clearTimeout(fallbackTimer);
+          isReading = false;
+          setTtsStatus("⚠️ WebView में TTS ऑडियो नहीं चल सका। कृपया Phone Settings → Text-to-speech output में Google TTS voice चेक करें और Media Volume बढ़ाएं।");
+          showToast("TTS आवाज़ नहीं चल सकी; Media Volume व TTS Settings चेक करें।", true);
+        };
+
+        aud.src = url;
+        const p = aud.play();
+        if (p && typeof p.catch === "function") {
+          p.catch(() => {
+            if (completed) return;
+            completed = true;
+            clearTimeout(fallbackTimer);
+            isReading = false;
+            setTtsStatus("⚠️ WebView ने ऑडियो प्ले ब्लॉक किया या TTS इंजन अनुपलब्ध है। Phone TTS Settings व Media Volume चेक करें।");
+            showToast("TTS ऑडियो प्ले ब्लॉक है; Media Volume व TTS चेक करें।", true);
+          });
+        }
+      } catch (err) {
+        isReading = false;
+        setTtsStatus("⚠️ TTS शुरू नहीं हो सका। Phone Settings में Text-to-speech output जांचें।");
+      }
+    }
+
+    function speakNextChunk(lang, rate) {
+      if (!isReading || isPaused) return;
+      if (speechIdx >= speechQueue.length) {
+        isReading = false;
+        setTtsStatus("✅ पढ़ना पूरा हुआ।");
+        return;
+      }
+
+      const chunk = speechQueue[speechIdx];
+      const wordCount = chunk.split(/\s+/).filter(Boolean).length;
+      setTtsStatus("🔊 " + (lang === "hi-IN" ? "हिन्दी" : "English") + " (" + (speechIdx + 1) + "/" + speechQueue.length + "): \"" + chunk + "\"");
+
+      if ("speechSynthesis" in window && typeof SpeechSynthesisUtterance !== "undefined") {
+        try {
+          window.speechSynthesis.cancel();
+          const utt = new SpeechSynthesisUtterance(chunk);
+          utt.lang = lang;
+          utt.rate = rate;
+
+          const voices = window.speechSynthesis.getVoices() || [];
+          const prefix = lang.slice(0, 2).toLowerCase();
+          const voiceMatch =
+            voices.find((v) => v.lang && v.lang.toLowerCase().startsWith(lang.toLowerCase())) ||
+            voices.find((v) => v.lang && v.lang.toLowerCase().startsWith(prefix));
+          if (voiceMatch) utt.voice = voiceMatch;
+
+          let started = false;
+          let moved = false;
+
+          const advance = () => {
+            if (moved) return;
+            moved = true;
+            clearTimeout(fallbackTimer);
+            speechIdx++;
+            speakNextChunk(lang, rate);
+          };
+
+          utt.onstart = () => {
+            started = true;
+            clearTimeout(fallbackTimer);
+          };
+          utt.onend = advance;
+          utt.onerror = () => {
+            if (!started) {
+              playAudioStreamChunk(chunk, lang, rate, advance);
+            } else {
+              advance();
+            }
+          };
+
+          window.speechSynthesis.speak(utt);
+
+          fallbackTimer = setTimeout(() => {
+            if (!started && isReading && !isPaused) {
+              playGentleSpeechCadence(lang, wordCount);
+              playAudioStreamChunk(chunk, lang, rate, advance);
+            }
+          }, 900);
+          return;
+        } catch (e) {}
+      }
+
+      playGentleSpeechCadence(lang, wordCount);
+      playAudioStreamChunk(chunk, lang, rate, () => {
+        speechIdx++;
+        speakNextChunk(lang, rate);
+      });
+    }
+
+    function playTTS() {
+      const rawEl = document.getElementById("rawContentInput");
+      const text = ((rawEl && rawEl.value) || document.getElementById("organizedContentDisplay").textContent || "").trim();
+      if (!text) {
+        showToast("पढ़ने के लिए कोई कंटेंट नहीं है।", true);
+        return;
+      }
+
+      document.getElementById("organizedContentDisplay").textContent = text;
+      const lang = detectLanguage(text);
+      const rate = parseFloat(document.getElementById("ttsRateSelect").value || "1");
+      document.getElementById("langBadge").textContent = lang === "hi-IN" ? "हिन्दी (hi-IN)" : "English (en-IN)";
+
+      if (isPaused) {
+        isPaused = false;
+        isReading = true;
+        if (activeAudio && activeAudio.paused) {
+          activeAudio.play().catch(() => {});
+          showToast("▶ Resume...");
+          return;
+        }
+        if ("speechSynthesis" in window && window.speechSynthesis.paused) {
+          window.speechSynthesis.resume();
+          showToast("▶ Resume...");
+          return;
+        }
+      }
+
+      if (hasNativeAndroidTts()) {
+        try {
+          window.AndroidTTS.speak(text, lang, rate);
+          isReading = true;
+          showToast(lang === "hi-IN" ? "🔊 हिन्दी TTS चालू..." : "🔊 English TTS चालू...");
+          setTtsStatus("🔊 Native Android TTS चल रहा है...");
+          return;
+        } catch (e) {}
+      }
+
+      clearTtsAudioAndTimers();
+      speechQueue = splitIntoChunks(text, 165);
+      speechIdx = 0;
+      isReading = true;
+      isPaused = false;
+      showToast(lang === "hi-IN" ? "🔊 हिन्दी TTS चालू..." : "🔊 English TTS चालू...");
+      speakNextChunk(lang, rate);
+    }
+
+    function pauseTTS() {
+      if (!isReading) return;
+      isPaused = true;
+      clearTimeout(fallbackTimer);
+      stopCadencePulses();
+      if (activeAudio && !activeAudio.paused) {
+        activeAudio.pause();
+      }
+      if ("speechSynthesis" in window && window.speechSynthesis.speaking) {
+        try { window.speechSynthesis.pause(); } catch (e) {}
+      }
+      setTtsStatus("⏸ TTS Pause किया गया।");
+      showToast("⏸ Paused");
+    }
+
+    function stopTTS() {
+      isReading = false;
+      isPaused = false;
+      speechQueue = [];
+      speechIdx = 0;
+      clearTtsAudioAndTimers();
+      if (hasNativeAndroidTts() && typeof window.AndroidTTS.stop === "function") {
+        try { window.AndroidTTS.stop(); } catch (e) {}
+      }
+      if ("speechSynthesis" in window) {
+        try { window.speechSynthesis.cancel(); } catch (e) {}
+      }
+      setTtsStatus("⏹ TTS Stop किया गया।");
+    }
+
+    function buildMcqsFromText(text, topicName) {
+      const clean = String(text || "").replace(/\s+/g, " ").trim();
+      const sents = clean.split(/(?<=[।.?!])\s+/).map((s) => s.trim()).filter((s) => s.length >= 12);
+      const baseList = sents.length ? sents : [clean || topicName || "Study Topic"];
+      const isHi = detectLanguage(clean) === "hi-IN";
+
+      return baseList.slice(0, 5).map((line, i) => {
+        const words = line.replace(/[^\w\s\u0900-\u097F]/g, " ").split(/\s+/).filter((w) => w.length >= 3);
+        const ans = words.length ? words[Math.min(words.length - 1, 2)] : (topicName || "मुख्य अवधारणा");
+        const qText = isHi
+          ? "प्रश्न " + (i + 1) + ": निम्न कथन के संदर्भ में सही शब्द/तथ्य चुनें — \"" + line + "\""
+          : "Q" + (i + 1) + ": Select the key term/fact for — \"" + line + "\"";
+        const opts = [
+          ans,
+          isHi ? "वैकल्पिक संदर्भ 1" : "Alternative Context A",
+          isHi ? "वैकल्पिक संदर्भ 2" : "Alternative Context B",
+          isHi ? "उपरोक्त में से कोई नहीं" : "None of the above"
+        ];
+        return {
+          question: qText,
+          options: opts,
+          correctIndex: 0,
+          explanation: (isHi ? "सही उत्तर: " : "Correct Answer: ") + ans + " — " + line
+        };
+      });
+    }
+
+    function renderMcqs(st) {
+      const box = document.getElementById("mcqContainer");
+      const mcqs = (st && st.mcqs) || [];
+      if (!mcqs.length) {
+        box.innerHTML = "<div style='font-size:0.84rem; color:var(--muted);'>कंटेंट लिखकर 'Organize & Generate MCQs' दबाएं।</div>";
+        return;
+      }
+      box.innerHTML = "";
+      mcqs.forEach((m, idx) => {
+        const card = document.createElement("div");
+        card.className = "mcq-card";
+
+        const q = document.createElement("div");
+        q.className = "mcq-q";
+        q.textContent = m.question;
+        card.appendChild(q);
+
+        const exp = document.createElement("div");
+        exp.className = "mcq-exp";
+        exp.textContent = "💡 " + m.explanation;
+
+        (m.options || []).forEach((opt, oIdx) => {
+          const btn = document.createElement("button");
+          btn.type = "button";
+          btn.className = "mcq-opt";
+          btn.textContent = String.fromCharCode(65 + oIdx) + ". " + opt;
+          btn.onclick = () => {
+            card.querySelectorAll(".mcq-opt").forEach((b, k) => {
+              b.disabled = true;
+              if (k === m.correctIndex) b.classList.add("correct");
+            });
+            if (oIdx !== m.correctIndex) btn.classList.add("wrong");
+            exp.style.display = "block";
+          };
+          card.appendChild(btn);
+        });
+
+        card.appendChild(exp);
+        box.appendChild(card);
+      });
+    }
+
+    function renderAudios(st) {
+      const wrap = document.getElementById("subtopicAudioList");
+      wrap.innerHTML = "";
+      ((st && st.audios) || []).forEach((aud, idx) => {
+        const card = document.createElement("div");
+        card.className = "audio-card";
+
+        const top = document.createElement("div");
+        top.style.cssText = "display:flex; justify-content:space-between; align-items:center; font-size:0.82rem;";
+
+        const label = document.createElement("span");
+        label.textContent = "🎵 " + (aud.name || "Audio " + (idx + 1));
+
+        const delBtn = document.createElement("button");
+        delBtn.type = "button";
+        delBtn.className = "btn btn-ghost btn-sm";
+        delBtn.textContent = "🗑️";
+        delBtn.onclick = () => {
+          st.audios.splice(idx, 1);
+          saveState();
+          renderAudios(st);
+          showToast("Audio हटाया गया");
+        };
+
+        const player = document.createElement("audio");
+        player.controls = true;
+        player.preload = "metadata";
+        player.src = aud.dataUrl;
+
+        top.appendChild(label);
+        top.appendChild(delBtn);
+        card.appendChild(top);
+        card.appendChild(player);
+        wrap.appendChild(card);
+      });
+    }
+
+    async function startAudioRecording() {
+      if (!navigator.mediaDevices || typeof navigator.mediaDevices.getUserMedia !== "function") {
+        showToast("Microphone API उपलब्ध नहीं है। Upload Audio से ऑडियो चुनें।", true);
+        return;
+      }
+      try {
+        const stream = await navigator.mediaDevices.getUserMedia({ audio: true });
+        recordedChunks = [];
+        mediaRecorder = new MediaRecorder(stream);
+        mediaRecorder.ondataavailable = (e) => {
+          if (e.data && e.data.size > 0) recordedChunks.push(e.data);
+        };
+        mediaRecorder.onstop = () => {
+          stream.getTracks().forEach((t) => t.stop());
+          const blob = new Blob(recordedChunks, { type: mediaRecorder.mimeType || "audio/webm" });
+          const reader = new FileReader();
+          reader.onloadend = () => {
+            const st = state.subtopics.find((s) => s.id === state.subtopicId);
+            if (!st) return;
+            st.audios = st.audios || [];
+            st.audios.push({
+              id: uid("aud"),
+              name: "Voice Note " + new Date().toLocaleTimeString([], { hour: "2-digit", minute: "2-digit" }),
+              dataUrl: reader.result
+            });
+            saveState();
+            renderAudios(st);
+            showToast("🎙️ Audio Recording सेव हो गई!");
+          };
+          reader.readAsDataURL(blob);
+        };
+        mediaRecorder.start(250);
+        document.getElementById("startRecordBtn").classList.add("hidden");
+        document.getElementById("stopRecordBtn").classList.remove("hidden");
+        document.getElementById("recordStatusText").textContent = "● Recording चल रही है...";
+      } catch (err) {
+        showToast("Mic Permission नहीं मिली। Upload Audio का उपयोग करें।", true);
+      }
+    }
+
+    function stopAudioRecording() {
+      if (mediaRecorder && mediaRecorder.state !== "inactive") {
+        mediaRecorder.stop();
+      }
+      document.getElementById("startRecordBtn").classList.remove("hidden");
+      document.getElementById("stopRecordBtn").classList.add("hidden");
+      document.getElementById("recordStatusText").textContent = "";
+    }
+
+    function setView(viewName, ids) {
+      stopTTS();
+      state.view = viewName;
+      if (ids) {
+        if (ids.subjectId !== undefined) state.subjectId = ids.subjectId;
+        if (ids.topicId !== undefined) state.topicId = ids.topicId;
+        if (ids.subtopicId !== undefined) state.subtopicId = ids.subtopicId;
+      }
+
+      ["homeView", "topicsView", "subtopicsView", "workspaceView", "favoritesView"].forEach((id) => {
+        document.getElementById(id).classList.add("hidden");
+      });
+      document.querySelectorAll(".nav-item").forEach((n) => n.classList.remove("active"));
+
+      if (viewName === "home") {
+        document.getElementById("homeView").classList.remove("hidden");
+        document.querySelector('[data-nav="home"]').classList.add("active");
+        renderSubjects();
+      } else if (viewName === "topics") {
+        document.getElementById("topicsView").classList.remove("hidden");
+        document.querySelector('[data-nav="home"]').classList.add("active");
+        renderTopics();
+      } else if (viewName === "subtopics") {
+        document.getElementById("subtopicsView").classList.remove("hidden");
+        document.querySelector('[data-nav="home"]').classList.add("active");
+        renderSubtopics();
+      } else if (viewName === "workspace") {
+        document.getElementById("workspaceView").classList.remove("hidden");
+        document.querySelector('[data-nav="home"]').classList.add("active");
+        renderWorkspace();
+      } else if (viewName === "favorites") {
+        document.getElementById("favoritesView").classList.remove("hidden");
+        document.querySelector('[data-nav="favorites"]').classList.add("active");
+        renderFavorites();
+      }
+
+      renderBreadcrumbs();
+    }
+
+    function renderBreadcrumbs() {
+      const bar = document.getElementById("breadcrumbBar");
+      const subj = state.subjects.find((s) => s.id === state.subjectId);
+      const top = state.topics.find((t) => t.id === state.topicId);
+      const sub = state.subtopics.find((st) => st.id === state.subtopicId);
+
+      let html = "<span class='crumb-link' onclick='setView(\"home\")'>🏠 Home</span>";
+      if (subj && (state.view === "topics" || state.view === "subtopics" || state.view === "workspace")) {
+        html += " › <span class='crumb-link' onclick='setView(\"topics\", {subjectId:\"" + subj.id + "\"})'>" + escapeHtml(subj.name) + "</span>";
+      }
+      if (top && (state.view === "subtopics" || state.view === "workspace")) {
+        html += " › <span class='crumb-link' onclick='setView(\"subtopics\", {topicId:\"" + top.id + "\"})'>" + escapeHtml(top.name) + "</span>";
+      }
+      if (sub && state.view === "workspace") {
+        html += " › <span>" + escapeHtml(sub.title) + "</span>";
+      }
+      bar.innerHTML = html;
+    }
+
+    function renderSubjects() {
+      const grid = document.getElementById("subjectsGrid");
+      grid.innerHTML = "";
+      state.subjects.forEach((subj) => {
+        const tCount = state.topics.filter((t) => t.subjectId === subj.id).length;
+        const card = document.createElement("div");
+        card.className = "square-card";
+        card.innerHTML =
+          "<div class='sq-top'><div class='sq-icon'>" + escapeHtml(subj.icon || "📚") + "</div></div>" +
+          "<div class='sq-title'>" + escapeHtml(subj.name) + "</div>" +
+          "<div class='sq-footer'><span>" + tCount + " Topics</span><span>खोलें →</span></div>";
+        card.onclick = () => setView("topics", { subjectId: subj.id });
+        grid.appendChild(card);
+      });
+
+      const addCard = document.createElement("div");
+      addCard.className = "square-card add-square";
+      addCard.innerHTML = "<div class='add-plus'>+</div><div class='sq-title'>नया Subject</div>";
+      addCard.onclick = () => openAddModal("subject");
+      grid.appendChild(addCard);
+    }
+
+    function renderTopics() {
+      const subj = state.subjects.find((s) => s.id === state.subjectId);
+      if (!subj) return setView("home");
+      document.getElementById("topicsHeading").textContent = (subj.icon || "📚") + " " + subj.name;
+      const grid = document.getElementById("topicsGrid");
+      grid.innerHTML = "";
+
+      state.topics.filter((t) => t.subjectId === subj.id).forEach((top) => {
+        const sCount = state.subtopics.filter((st) => st.topicId === top.id).length;
+        const card = document.createElement("div");
+        card.className = "square-card";
+        card.innerHTML =
+          "<div class='sq-top'><div class='sq-icon'>" + escapeHtml(top.icon || "📂") + "</div></div>" +
+          "<div class='sq-title'>" + escapeHtml(top.name) + "</div>" +
+          "<div class='sq-footer'><span>" + sCount + " Subtopics</span><span>खोलें →</span></div>";
+        card.onclick = () => setView("subtopics", { topicId: top.id });
+        grid.appendChild(card);
+      });
+
+      const addCard = document.createElement("div");
+      addCard.className = "square-card add-square";
+      addCard.innerHTML = "<div class='add-plus'>+</div><div class='sq-title'>नया Topic</div>";
+      addCard.onclick = () => openAddModal("topic");
+      grid.appendChild(addCard);
+    }
+
+    function renderSubtopics() {
+      const top = state.topics.find((t) => t.id === state.topicId);
+      if (!top) return setView("home");
+      document.getElementById("subtopicsHeading").textContent = (top.icon || "📂") + " " + top.name;
+      const grid = document.getElementById("subtopicsGrid");
+      grid.innerHTML = "";
+
+      state.subtopics.filter((st) => st.topicId === top.id).forEach((st) => {
+        const card = document.createElement("div");
+        card.className = "square-card";
+        card.innerHTML =
+          "<div class='sq-top'><div class='sq-icon'>" + (st.favorite ? "⭐" : "📄") + "</div></div>" +
+          "<div class='sq-title'>" + escapeHtml(st.title) + "</div>" +
+          "<div class='sq-footer'><span>" + ((st.mcqs || []).length) + " MCQs</span><span>पढ़ें →</span></div>";
+        card.onclick = () => setView("workspace", { subtopicId: st.id });
+        grid.appendChild(card);
+      });
+
+      const addCard = document.createElement("div");
+      addCard.className = "square-card add-square";
+      addCard.innerHTML = "<div class='add-plus'>+</div><div class='sq-title'>नया Subtopic</div>";
+      addCard.onclick = () => {
+        const newSt = {
+          id: uid("st"),
+          topicId: top.id,
+          title: "New Subtopic Note",
+          rawText: "",
+          organizedText: "",
+          mcqs: [],
+          audios: [],
+          favorite: false
+        };
+        state.subtopics.unshift(newSt);
+        saveState();
+        setView("workspace", { subtopicId: newSt.id });
+      };
+      grid.appendChild(addCard);
+    }
+
+    function renderWorkspace() {
+      const st = state.subtopics.find((s) => s.id === state.subtopicId);
+      if (!st) return setView("home");
+
+      document.getElementById("subtopicTitleInput").value = st.title || "";
+      document.getElementById("rawContentInput").value = st.rawText || "";
+      const displayText = st.organizedText || st.rawText || "अभी कोई कंटेंट नहीं है। ऊपर लिखें या Save करें।";
+      document.getElementById("organizedContentDisplay").textContent = displayText;
+      document.getElementById("favBtn").textContent = st.favorite ? "⭐ Favorited" : "☆ Favorite";
+      const lang = detectLanguage(displayText);
+      document.getElementById("langBadge").textContent = lang === "hi-IN" ? "हिन्दी (hi-IN)" : "English (en-IN)";
+
+      renderAudios(st);
+      renderMcqs(st);
+    }
+
+    function renderFavorites() {
+      const box = document.getElementById("favoritesList");
+      const favs = state.subtopics.filter((s) => s.favorite);
+      if (!favs.length) {
+        box.innerHTML = "<div class='panel' style='color:var(--muted);'>कोई Favorite Subtopic नहीं मिला।</div>";
+        return;
+      }
+      box.innerHTML = "";
+      favs.forEach((st) => {
+        const div = document.createElement("div");
+        div.className = "panel";
+        div.style.cursor = "pointer";
+        div.innerHTML = "<strong>⭐ " + escapeHtml(st.title) + "</strong>";
+        div.onclick = () => {
+          const top = state.topics.find((t) => t.id === st.topicId);
+          setView("workspace", { subjectId: top ? top.subjectId : null, topicId: st.topicId, subtopicId: st.id });
+        };
+        box.appendChild(div);
+      });
+    }
+
+    function openAddModal(mode) {
+      modalMode = mode;
+      document.getElementById("modalHeading").textContent = mode === "subject" ? "नया Subject जोड़ें" : "नया Topic जोड़ें";
+      document.getElementById("modalNameInput").value = "";
+      document.getElementById("modalIconInput").value = mode === "subject" ? "📘" : "📂";
+      document.getElementById("addModal").classList.add("open");
+    }
+
+    function closeAddModal() {
+      document.getElementById("addModal").classList.remove("open");
+    }
+
+    function saveModalItem() {
+      const name = document.getElementById("modalNameInput").value.trim();
+      const icon = document.getElementById("modalIconInput").value.trim() || (modalMode === "subject" ? "📚" : "📂");
+      if (!name) {
+        showToast("कृपया नाम दर्ज करें!", true);
+        return;
+      }
+      if (modalMode === "subject") {
+        state.subjects.push({ id: uid("sub"), name, icon });
+        saveState();
+        closeAddModal();
+        renderSubjects();
+        showToast("✅ Subject जुड़ गया!");
+      } else if (modalMode === "topic" && state.subjectId) {
+        state.topics.push({ id: uid("top"), subjectId: state.subjectId, name, icon });
+        saveState();
+        closeAddModal();
+        renderTopics();
+        showToast("✅ Topic जुड़ गया!");
+      }
+    }
+
+    document.addEventListener("DOMContentLoaded", () => {
+      loadState();
+      setView("home");
+
+      if ("speechSynthesis" in window && typeof window.speechSynthesis.getVoices === "function") {
+        window.speechSynthesis.getVoices();
+        window.speechSynthesis.onvoiceschanged = () => {
+          window.speechSynthesis.getVoices();
+        };
+      }
+
+      document.getElementById("themeBtn").onclick = () => document.body.classList.toggle("light");
+
+      document.getElementById("addSubjectBtn").onclick = () => openAddModal("subject");
+      document.getElementById("addTopicBtn").onclick = () => openAddModal("topic");
+      document.getElementById("modalCancelBtn").onclick = closeAddModal;
+      document.getElementById("modalSaveBtn").onclick = saveModalItem;
+
+      document.getElementById("settingsBtn").onclick = () => document.getElementById("settingsModal").classList.add("open");
+      document.getElementById("closeSettingsBtn").onclick = () => document.getElementById("settingsModal").classList.remove("open");
+
+      document.getElementById("exportJsonBtn").onclick = () => {
+        const blob = new Blob([JSON.stringify({ subjects: state.subjects, topics: state.topics, subtopics: state.subtopics }, null, 2)], { type: "application/json" });
+        const url = URL.createObjectURL(blob);
+        const a = document.createElement("a");
+        a.href = url;
+        a.download = "smart-gyan-backup.json";
+        a.click();
+        URL.revokeObjectURL(url);
+        showToast("⬇️ Backup डाउनलोड हुआ!");
+      };
+
+      document.getElementById("importJsonInput").addEventListener("change", (e) => {
+        const file = e.target.files && e.target.files[0];
+        if (!file) return;
+        const reader = new FileReader();
+        reader.onload = (ev) => {
+          try {
+            const d = JSON.parse(ev.target.result);
+            if (Array.isArray(d.subjects)) {
+              state.subjects = d.subjects;
+              state.topics = d.topics || [];
+              state.subtopics = d.subtopics || [];
+              saveState();
+              setView("home");
+              showToast("✅ Backup रीस्टोर हुआ!");
+            }
+          } catch (err) {
+            showToast("अमान्य JSON फ़ाइल!", true);
+          }
+        };
+        reader.readAsText(file);
+        e.target.value = "";
+      });
+
+      document.getElementById("saveTitleBtn").onclick = () => {
+        const st = state.subtopics.find((s) => s.id === state.subtopicId);
+        if (!st) return;
+        const val = document.getElementById("subtopicTitleInput").value.trim();
+        if (val) {
+          st.title = val;
+          saveState();
+          renderBreadcrumbs();
+          showToast("✅ Title सेव हुआ!");
+        }
+      };
+
+      document.getElementById("favBtn").onclick = () => {
+        const st = state.subtopics.find((s) => s.id === state.subtopicId);
+        if (!st) return;
+        st.favorite = !st.favorite;
+        saveState();
+        renderWorkspace();
+      };
+
+      document.getElementById("savePlainBtn").onclick = () => {
+        const st = state.subtopics.find((s) => s.id === state.subtopicId);
+        if (!st) return;
+        st.rawText = document.getElementById("rawContentInput").value;
+        st.organizedText = st.rawText;
+        saveState();
+        renderWorkspace();
+        showToast("💾 Note सेव हो गया!");
+      };
+
+      document.getElementById("organizeBtn").onclick = () => {
+        const st = state.subtopics.find((s) => s.id === state.subtopicId);
+        if (!st) return;
+        const raw = document.getElementById("rawContentInput").value.trim();
+        if (!raw) {
+          showToast("पहले कुछ कंटेंट लिखें!", true);
+          return;
+        }
+        st.rawText = raw;
+        const lines = raw.split(/\r?\n/).map((l) => l.trim()).filter(Boolean);
+        st.organizedText = "【 " + (st.title || "Study Notes") + " 】\n\n" + lines.map((l) => "• " + l).join("\n");
+        st.mcqs = buildMcqsFromText(raw, st.title);
+        saveState();
+        renderWorkspace();
+        showToast("✨ Notes व MCQs तैयार!");
+      };
+
+      document.getElementById("regenMcqBtn").onclick = () => {
+        const st = state.subtopics.find((s) => s.id === state.subtopicId);
+        if (!st) return;
+        const src = st.rawText || document.getElementById("rawContentInput").value.trim();
+        if (!src) {
+          showToast("MCQ के लिए कंटेंट दर्ज करें!", true);
+          return;
+        }
+        st.mcqs = buildMcqsFromText(src, st.title);
+        saveState();
+        renderMcqs(st);
+        showToast("🔄 नए MCQs तैयार!");
+      };
+
+      document.getElementById("ttsPlayBtn").onclick = playTTS;
+      document.getElementById("ttsPauseBtn").onclick = pauseTTS;
+      document.getElementById("ttsStopBtn").onclick = stopTTS;
+
+      document.getElementById("startRecordBtn").onclick = startAudioRecording;
+      document.getElementById("stopRecordBtn").onclick = stopAudioRecording;
+
+      document.getElementById("audioUploadInput").addEventListener("change", (e) => {
+        const st = state.subtopics.find((s) => s.id === state.subtopicId);
+        if (!st) return;
+        Array.from(e.target.files || []).forEach((f) => {
+          const r = new FileReader();
+          r.onload = (ev) => {
+            st.audios = st.audios || [];
+            st.audios.push({ id: uid("aud"), name: f.name, dataUrl: ev.target.result });
+            saveState();
+            renderAudios(st);
+            showToast("🎵 Audio जुड़ गया!");
+          };
+          r.readAsDataURL(f);
+        });
+        e.target.value = "";
+      });
+
+      const sInput = document.getElementById("searchInput");
+      const clearBtn = document.getElementById("clearSearchBtn");
+      sInput.addEventListener("input", () => {
+        const q = sInput.value.trim().toLowerCase();
+        clearBtn.style.display = q ? "block" : "none";
+        if (!q) return;
+        const matchSt = state.subtopics.find((s) =>
+          (s.title + " " + (s.rawText || "")).toLowerCase().includes(q)
+        );
+        if (matchSt) {
+          const top = state.topics.find((t) => t.id === matchSt.topicId);
+          setView("workspace", { subjectId: top ? top.subjectId : null, topicId: matchSt.topicId, subtopicId: matchSt.id });
+        }
+      });
+      clearBtn.onclick = () => {
+        sInput.value = "";
+        clearBtn.style.display = "none";
+      };
+
+      document.querySelectorAll(".nav-item").forEach((btn) => {
+        btn.onclick = () => {
+          const target = btn.getAttribute("data-nav");
+          if (target === "home") setView("home");
+          else if (target === "favorites") setView("favorites");
+          else if (target === "search") sInput.focus();
+        };
+      });
+    });
+  </script>
+</body>
+</html>
