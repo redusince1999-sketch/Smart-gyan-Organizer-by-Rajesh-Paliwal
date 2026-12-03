@@ -1,6 +1,6 @@
 {
-  "appId": "com.smartgyan.organizer",
-  "appName": "Smart Gyan Organizer",
+  "appId": "com.smartgyan.politicalscience",
+  "appName": "Smart gyan Political Science",
   "webDir": "www",
   "bundledWebRuntime": false,
   "server": {
