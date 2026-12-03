@@ -39,11 +39,15 @@ jobs:
       - name: 5. Setup Android SDK
         uses: android-actions/setup-android@v3
         with:
-          api-level: 35
-          build-tools: "35.0.0"
           packages: "platform-tools;platforms;android-35;build-tools;35.0.0"
+          accept-android-sdk-licenses: true
 
-      - name: 6. Install Dependencies & Sync Capacitor
+      - name: 6. Accept Any Remaining SDK Licenses Non-Interactively
+        run: |
+          set -e
+          yes | sdkmanager --licenses >/dev/null 2>&1 || true
+
+      - name: 7. Install Dependencies & Sync Capacitor
         run: |
           set -e
           rm -f package-lock.json
@@ -51,17 +55,17 @@ jobs:
           npx cap add android || true
           npx cap sync android
 
-      - name: 7. Build Debug APK
+      - name: 8. Build Debug APK
         run: |
           set -e
           cd android
           chmod +x gradlew
           ./gradlew assembleDebug --stacktrace
 
-      - name: 8. Stage APK & Upload Release
+      - name: 9. Publish APK to GitHub Releases
         uses: softprops/action-gh-release@v2
         with:
-          tag_name: pol-v1.0.${{ github.run_number }}
+          tag_name: v1.0.${{ github.run_number }}
           name: Smart gyan Political Science v1.0.${{ github.run_number }}
           files: android/app/build/outputs/apk/debug/app-debug.apk
           
