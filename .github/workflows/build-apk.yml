@@ -47,10 +47,10 @@ jobs:
           npx cap add android
           npx cap sync android
 
-      - name: 6. Configure Android Permissions & Native Java TTS Bridge
+      - name: 6. Configure Android Permissions, Native TTS & Back Navigation Bridge
         run: |
           set -e
-          cat <<'EOF' > apply_tts_bridge.py
+          cat <<'EOF' > apply_android_bridges.py
           from pathlib import Path
 
           manifest_path = Path("android/app/src/main/AndroidManifest.xml")
@@ -96,6 +96,7 @@ jobs:
                   "        initNativeTts();",
                   "        if (getBridge() != null && getBridge().getWebView() != null) {",
                   '            getBridge().getWebView().addJavascriptInterface(new TtsJsBridge(), "AndroidTTS");',
+                  '            getBridge().getWebView().addJavascriptInterface(new AppExitBridge(), "AndroidApp");',
                   "        }",
                   "    }",
                   "",
@@ -109,12 +110,31 @@ jobs:
                   "    }",
                   "",
                   "    @Override",
+                  "    public void onBackPressed() {",
+                  "        if (getBridge() != null && getBridge().getWebView() != null) {",
+                  "            getBridge().getWebView().evaluateJavascript(",
+                  '                "if (typeof navigateBackOneStep === \'function\') { navigateBackOneStep(); }",',
+                  "                null",
+                  "            );",
+                  "            return;",
+                  "        }",
+                  "        super.onBackPressed();",
+                  "    }",
+                  "",
+                  "    @Override",
                   "    public void onDestroy() {",
                   "        if (ttsEngine != null) {",
                   "            ttsEngine.stop();",
                   "            ttsEngine.shutdown();",
                   "        }",
                   "        super.onDestroy();",
+                  "    }",
+                  "",
+                  "    public class AppExitBridge {",
+                  "        @JavascriptInterface",
+                  "        public void exitApp() {",
+                  "            runOnUiThread(() -> finishAffinity());",
+                  "        }",
                   "    }",
                   "",
                   "    public class TtsJsBridge {",
@@ -149,8 +169,8 @@ jobs:
               ]
               jf.write_text("\n".join(java_body) + "\n", encoding="utf-8")
           EOF
-          python3 apply_tts_bridge.py
-          rm -f apply_tts_bridge.py
+          python3 apply_android_bridges.py
+          rm -f apply_android_bridges.py
 
       - name: 7. Build Debug APK with Gradle
         run: |
