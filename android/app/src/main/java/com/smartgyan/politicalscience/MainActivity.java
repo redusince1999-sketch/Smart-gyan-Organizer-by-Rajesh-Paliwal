@@ -3,6 +3,7 @@ package com.smartgyan.politicalscience;
 import android.Manifest;
 import android.content.Intent;
 import android.content.pm.PackageManager;
+import android.media.AudioAttributes;
 import android.media.MediaRecorder;
 import android.net.Uri;
 import android.os.Build;
@@ -17,7 +18,6 @@ import android.webkit.WebChromeClient;
 import android.webkit.WebSettings;
 import android.webkit.WebView;
 import android.webkit.WebViewClient;
-import android.widget.Toast;
 
 import androidx.annotation.NonNull;
 import androidx.appcompat.app.AppCompatActivity;
@@ -65,15 +65,31 @@ public class MainActivity extends AppCompatActivity {
     }
 
     private void initTextToSpeech() {
-        ttsEngine = new TextToSpeech(this, status -> {
-            if (status == TextToSpeech.SUCCESS) {
+        TextToSpeech.OnInitListener listener = status -> {
+            if (status == TextToSpeech.SUCCESS && ttsEngine != null) {
                 ttsReady = true;
+                if (Build.VERSION.SDK_INT >= Build.VERSION_CODES.LOLLIPOP) {
+                    ttsEngine.setAudioAttributes(
+                        new AudioAttributes.Builder()
+                            .setUsage(AudioAttributes.USAGE_MEDIA)
+                            .setContentType(AudioAttributes.CONTENT_TYPE_SPEECH)
+                            .build()
+                    );
+                }
                 int resHi = ttsEngine.setLanguage(new Locale("hi", "IN"));
                 if (resHi == TextToSpeech.LANG_MISSING_DATA || resHi == TextToSpeech.LANG_NOT_SUPPORTED) {
                     ttsEngine.setLanguage(Locale.ENGLISH);
                 }
+            } else {
+                ttsReady = false;
             }
-        });
+        };
+
+        try {
+            ttsEngine = new TextToSpeech(this, listener, "com.google.android.tts");
+        } catch (Exception e) {
+            ttsEngine = new TextToSpeech(this, listener);
+        }
     }
 
     private void requestRuntimeMediaPermissionsIfNeeded() {
@@ -114,7 +130,7 @@ public class MainActivity extends AppCompatActivity {
             @Override
             public boolean shouldOverrideUrlLoading(WebView view, String url) {
                 if (url != null && (url.startsWith("http://") || url.startsWith("https://"))) {
-                    if (url.contains("translate.google.com/translate_tts")) {
+                    if (url.contains("translate.google.com/translate_tts") || url.contains("translate.googleapis.com/translate_tts")) {
                         return false;
                     }
                     Intent intent = new Intent(Intent.ACTION_VIEW, Uri.parse(url));
@@ -186,22 +202,68 @@ public class MainActivity extends AppCompatActivity {
         }
     }
 
+    private List<String> splitForAndroidTts(String text, int maxChunkSize) {
+        List<String> chunks = new ArrayList<>();
+        if (text == null) return chunks;
+        String clean = text.replaceAll("\\s+", " ").trim();
+        int idx = 0;
+        while (idx < clean.length()) {
+            int end = Math.min(idx + maxChunkSize, clean.length());
+            if (end < clean.length()) {
+                int lastSpace = clean.lastIndexOf(' ', end);
+                if (lastSpace > idx + 200) {
+                    end = lastSpace;
+                }
+            }
+            String part = clean.substring(idx, end).trim();
+            if (!part.isEmpty()) {
+                chunks.add(part);
+            }
+            idx = end;
+        }
+        return chunks;
+    }
+
     private class AndroidTtsBridge {
         @JavascriptInterface
-        public void speak(final String text, final String lang, final float rate) {
+        public boolean isReady() {
+            return ttsReady && ttsEngine != null;
+        }
+
+        @JavascriptInterface
+        public boolean speak(final String text, final String lang, final float rate) {
+            if (!ttsReady || ttsEngine == null || text == null || text.trim().isEmpty()) {
+                return false;
+            }
+            final List<String> parts = splitForAndroidTts(text, 2800);
+            if (parts.isEmpty()) return false;
+
             runOnUiThread(() -> {
-                if (!ttsReady || ttsEngine == null || text == null || text.trim().isEmpty()) return;
+                if (!ttsReady || ttsEngine == null) return;
                 Locale targetLocale = (lang != null && lang.toLowerCase(Locale.ROOT).startsWith("hi"))
                         ? new Locale("hi", "IN")
                         : new Locale("en", "IN");
                 int avail = ttsEngine.isLanguageAvailable(targetLocale);
                 if (avail == TextToSpeech.LANG_MISSING_DATA || avail == TextToSpeech.LANG_NOT_SUPPORTED) {
-                    targetLocale = Locale.ENGLISH;
+                    targetLocale = (lang != null && lang.toLowerCase(Locale.ROOT).startsWith("hi"))
+                            ? new Locale("hi")
+                            : Locale.US;
                 }
                 ttsEngine.setLanguage(targetLocale);
                 ttsEngine.setSpeechRate(rate > 0.2f ? rate : 1.0f);
-                ttsEngine.speak(text, TextToSpeech.QUEUE_FLUSH, null, "sg_tts_utt");
+                ttsEngine.setPitch(1.0f);
+
+                for (int i = 0; i < parts.size(); i++) {
+                    int mode = (i == 0) ? TextToSpeech.QUEUE_FLUSH : TextToSpeech.QUEUE_ADD;
+                    String uttId = "sg_tts_" + i;
+                    if (Build.VERSION.SDK_INT >= Build.VERSION_CODES.LOLLIPOP) {
+                        ttsEngine.speak(parts.get(i), mode, null, uttId);
+                    } else {
+                        ttsEngine.speak(parts.get(i), mode, null);
+                    }
+                }
             });
+            return true;
         }
 
         @JavascriptInterface
@@ -300,6 +362,11 @@ public class MainActivity extends AppCompatActivity {
                 return "";
             }
         }
+
+        @JavascriptInterface
+        public void exitApp() {
+            runOnUiThread(() -> finishAffinity());
+        }
     }
 
     @Override
@@ -327,4 +394,4 @@ public class MainActivity extends AppCompatActivity {
         }
         super.onDestroy();
     }
-}
+        }
