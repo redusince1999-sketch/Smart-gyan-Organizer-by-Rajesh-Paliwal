@@ -26,23 +26,39 @@ jobs:
           distribution: temurin
           java-version: "17"
 
-      - name: Setup Android SDK & Accept All Licenses
+      - name: Setup Android SDK
         uses: android-actions/setup-android@v3
-        with:
-          accept-android-sdk-licenses: true
+        continue-on-error: true
 
-      - name: Force Accept All Android SDK Licenses
+      - name: Configure Android SDK & Accept Licenses
         run: |
           SDK_DIR="${ANDROID_SDK_ROOT:-${ANDROID_HOME:-/usr/local/lib/android/sdk}}"
-          mkdir -p "$SDK_DIR/licenses"
-          yes | sdkmanager --sdk_root="$SDK_DIR" --licenses > /dev/null 2>&1 || true
+          export ANDROID_HOME="$SDK_DIR"
+          export ANDROID_SDK_ROOT="$SDK_DIR"
+          echo "ANDROID_HOME=$SDK_DIR" >> "$GITHUB_ENV"
+          echo "ANDROID_SDK_ROOT=$SDK_DIR" >> "$GITHUB_ENV"
 
+          mkdir -p "$SDK_DIR/licenses"
           printf "8933bad161af4178b1185d1a37fbf41ea5269c55\nd56f5187479451eabf01fb78af6dfcb131a6481e\n24333f8a63b6825ea9c5514f83c2829b004d1fee" > "$SDK_DIR/licenses/android-sdk-license"
           printf "84831b9409646a918e30573bab4c9c91346d8abd\n504667f4c0de7af1a06de9f4b1727b84351f2910" > "$SDK_DIR/licenses/android-sdk-preview-license"
           printf "d975f751698a77b662f1254ddbeed3901e976f5a" > "$SDK_DIR/licenses/intel-android-extra-license"
           printf "33b6a2b64607f131772fa79969911f9e843162d2" > "$SDK_DIR/licenses/google-gdk-license"
           printf "e9acab5b5fbb560a72cfaec41073d4026b4b321b" > "$SDK_DIR/licenses/mips-android-sysimage-license"
           printf "601085b94cd77f0b54ff86406957099be79c4d6b" > "$SDK_DIR/licenses/android-googletv-license"
+
+          SDKMANAGER_BIN=""
+          if [ -x "$SDK_DIR/cmdline-tools/latest/bin/sdkmanager" ]; then
+            SDKMANAGER_BIN="$SDK_DIR/cmdline-tools/latest/bin/sdkmanager"
+          elif [ -x "$SDK_DIR/cmdline-tools/16.0/bin/sdkmanager" ]; then
+            SDKMANAGER_BIN="$SDK_DIR/cmdline-tools/16.0/bin/sdkmanager"
+          elif [ -x "$SDK_DIR/cmdline-tools/12.0/bin/sdkmanager" ]; then
+            SDKMANAGER_BIN="$SDK_DIR/cmdline-tools/12.0/bin/sdkmanager"
+          fi
+
+          if [ -n "$SDKMANAGER_BIN" ]; then
+            yes | "$SDKMANAGER_BIN" --sdk_root="$SDK_DIR" --licenses > /dev/null 2>&1 || true
+            "$SDKMANAGER_BIN" --sdk_root="$SDK_DIR" "platform-tools" "platforms;android-34" "build-tools;34.0.0" || true
+          fi
 
       - name: Ensure Web Assets Exist
         run: |
