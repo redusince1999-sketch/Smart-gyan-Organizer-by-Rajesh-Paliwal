@@ -82,6 +82,12 @@ jobs:
 
           cp www/index.html android/app/src/main/assets/index.html
 
+          cat <<'EOF' > android/gradle.properties
+          org.gradle.jvmargs=-Xmx2560m -XX:MaxMetaspaceSize=768m
+          android.useAndroidX=true
+          android.nonTransitiveRClass=true
+          EOF
+
           cat <<'EOF' > android/gradle/wrapper/gradle-wrapper.properties
           distributionBase=GRADLE_USER_HOME
           distributionPath=wrapper/dists
